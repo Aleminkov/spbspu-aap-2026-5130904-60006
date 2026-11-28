@@ -99,8 +99,8 @@ void semin::scaleShapes(semin::Shape * const shapes[], std::size_t count, const 
   }
 }
 
-void semin::printSummary(const char * title,
-  semin::Shape * const shapes[], const char * const names[], std::size_t count)
+void semin::printSummary(const char * title, semin::Shape * const shapes[],
+                         const char * const names[], std::size_t count)
 {
   validateShapes(shapes, count);
   if (names == nullptr)
