@@ -1,10 +1,10 @@
-#include "shape-utilities.hpp"
+#include "./shape-utilities.hpp"
 
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
 
-#include "shape-common.hpp"
+#include "./shape-common.hpp"
 
 namespace
 {
