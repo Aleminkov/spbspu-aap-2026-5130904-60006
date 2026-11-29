@@ -3,6 +3,7 @@
 #include <cctype>
 
 namespace pershinov {
+  const size_t alphabet_size = 26;
   char * readLine()
   {
     size_t capacity = 10;
@@ -62,7 +63,6 @@ namespace pershinov {
   }
   char * mergeLatin(const char * str1, const char * str2, char * result) noexcept
   {
-    const size_t alphabet_size = 26;
     int marks[alphabet_size] = {};
     size_t count = 0;
     for (size_t i = 0; str1[i] != '\0'; ++i) {
@@ -114,7 +114,7 @@ int main()
   std::cout << result << "\n";
   delete[] result;
   const char * const str2 = "leetCode";
-  const size_t letter_size = 27;
+  const size_t letter_size = pershinov::alphabet_size + 1;
   char * letters = nullptr;
   try {
     letters = new char[letter_size];
