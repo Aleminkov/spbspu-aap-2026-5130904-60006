@@ -8,7 +8,6 @@ namespace repina {
   constexpr int exitBadArguments = 1;
   constexpr int exitError = 2;
   constexpr int maxElements = 10000;
-  constexpr int maxNumber = 1000;
   constexpr int base = 10;
   constexpr double roundFactor = 10.0;
   constexpr int requiredArgCount = 4;
@@ -17,21 +16,16 @@ namespace repina {
 
   bool parseInt(const char* s, int& result)
   {
-    int n = 0;
-    if (s[0] == '\0') {
-      return false;
+    result = 0;
+    if (s[0] == '1' && s[1] == '\0') {
+      result = repina::modeStatic;
+      return true;
     }
-    for (std::size_t i = 0; s[i] != '\0'; i++) {
-      if (s[i] < '0' || s[i] > '9') {
-        return false;
-      }
-      n = n * base + (s[i] - '0');
-      if (n > maxNumber) {
-        return false;
-      }
+    if (s[0] == '2' && s[1] == '\0') {
+      result = repina::modeDynamic;
+      return true;
     }
-    result = n;
-    return true;
+    return false;
   }
 
   bool checkRowsAndCols(int rows, int cols, int limit)
