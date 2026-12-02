@@ -17,8 +17,8 @@ int main()
   int a = 0;
   int b = 0;
   int current = 0;
-  int sign_changes = 0;
-  int triples = 0;
+  std::size_t sign_changes = 0;
+  std::size_t triples = 0;
   std::size_t count = 0;
   bool sign_changes_overflow = false;
   bool triples_overflow = false;
@@ -29,7 +29,7 @@ int main()
       break;
     }
     if (count > 0 && ((previous < 0 && current > 0) || (previous > 0 && current < 0))) {
-      if (sign_changes == std::numeric_limits< int >::max()) {
+      if (sign_changes == std::numeric_limits< std::size_t >::max()) {
         sign_changes_overflow = true;
       } else {
         ++sign_changes;
@@ -41,7 +41,7 @@ int main()
       b = current;
     } else {
       if (belova::isPythagorean(a, b, current)) {
-        if (triples == std::numeric_limits< int >::max()) {
+        if (triples == std::numeric_limits< std::size_t >::max()) {
           triples_overflow = true;
         } else {
           ++triples;
