@@ -62,3 +62,8 @@ void semin::Ring::scale(double factor)
   outer_radius_ = outer_radius;
   inner_radius_ = inner_radius;
 }
+
+semin::Shape * semin::Ring::clone() const
+{
+  return new semin::Ring(*this);
+}

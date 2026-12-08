@@ -42,3 +42,8 @@ void semin::Xquare::scale(double factor)
   semin::detail::validatePositive(factor, "Scale factor must be positive and finite");
   diagonal_ = semin::detail::multiplyFinite(diagonal_, factor, "Xquare diagonal exceeds double range");
 }
+
+semin::Shape * semin::Xquare::clone() const
+{
+  return new semin::Xquare(*this);
+}
