@@ -27,19 +27,6 @@ namespace
 
 int main()
 {
-  semin::point_t scale_center = {};
-  double factor = 0.0;
-  if (!(std::cin >> scale_center.x >> scale_center.y >> factor))
-  {
-    std::cerr << "Expected two scale center coordinates and a positive factor\n";
-    return invalid_input;
-  }
-  if (!std::isfinite(scale_center.x) || !std::isfinite(scale_center.y) || !std::isfinite(factor) || (factor <= 0.0))
-  {
-    std::cerr << "Scale coordinates must be finite and the factor must be positive\n";
-    return invalid_input;
-  }
-
   try
   {
     semin::CompositeShape figures;
@@ -50,6 +37,20 @@ int main()
     const char * const names[] = {"Rectangle", "Xquare", "Ring"};
 
     semin::printSummary("Before scaling", shapes, names, figures.size());
+
+    semin::point_t scale_center = {};
+    double factor = 0.0;
+    if (!(std::cin >> scale_center.x >> scale_center.y >> factor))
+    {
+      std::cerr << "Expected two scale center coordinates and a positive factor\n";
+      return invalid_input;
+    }
+    if (!std::isfinite(scale_center.x) || !std::isfinite(scale_center.y) || !std::isfinite(factor) || (factor <= 0.0))
+    {
+      std::cerr << "Scale coordinates must be finite and the factor must be positive\n";
+      return invalid_input;
+    }
+
     semin::scaleShapes(shapes, figures.size(), scale_center, factor);
     semin::printSummary("After scaling", shapes, names, figures.size());
   }
