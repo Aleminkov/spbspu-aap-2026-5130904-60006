@@ -1,7 +1,7 @@
 #ifndef COMPOSITE_SHAPE_HPP
 #define COMPOSITE_SHAPE_HPP
 
-#include <cstddef>
+#include <stddef.h>
 #include "shape.hpp"
 
 namespace semin
@@ -19,30 +19,30 @@ namespace semin
 
     void preappend(const Shape & shape);
     void append(const Shape & shape);
-    void add(std::size_t index, const Shape & shape);
+    void add(size_t index, const Shape & shape);
 
     Shape & first();
     const Shape & first() const;
     Shape & last();
     const Shape & last() const;
 
-    Shape & at(std::size_t index);
-    const Shape & at(std::size_t index) const;
-    Shape & get(std::size_t index) noexcept;
-    const Shape & get(std::size_t index) const noexcept;
+    Shape & at(size_t index);
+    const Shape & at(size_t index) const;
+    Shape & get(size_t index) noexcept;
+    const Shape & get(size_t index) const noexcept;
 
-    bool remove(std::size_t index) noexcept;
+    bool remove(size_t index) noexcept;
     void dropFirst() noexcept;
     void dropLast() noexcept;
     void clear() noexcept;
-    std::size_t size() const noexcept;
+    size_t size() const noexcept;
     bool empty() const noexcept;
 
   private:
     Shape ** shapes_ = nullptr;
-    std::size_t size_ = 0;
+    size_t size_ = 0;
 
-    void checkIndex(std::size_t index) const;
+    void checkIndex(size_t index) const;
   };
 }
 

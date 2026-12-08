@@ -10,19 +10,14 @@ semin::CompositeShape::CompositeShape(const semin::CompositeShape &other)
     return;
   }
 
-  shapes_ = new semin::Shape *[other.size_];
-  try
+  semin::CompositeShape copy;
+  copy.shapes_ = new semin::Shape *[other.size_];
+  for (size_t index = 0; index < other.size_; ++index)
   {
-    for (; size_ < other.size_; ++size_)
-    {
-      shapes_[size_] = other.get(size_).clone();
-    }
+    copy.shapes_[index] = other.get(index).clone();
+    ++copy.size_;
   }
-  catch (...)
-  {
-    clear();
-    throw;
-  }
+  *this = std::move(copy);
 }
 
 semin::CompositeShape::CompositeShape(semin::CompositeShape &&other) noexcept:
@@ -71,7 +66,7 @@ void semin::CompositeShape::append(const semin::Shape &shape)
   add(size_, shape);
 }
 
-void semin::CompositeShape::add(std::size_t index, const semin::Shape &shape)
+void semin::CompositeShape::add(size_t index, const semin::Shape &shape)
 {
   if (index > size_)
   {
@@ -89,13 +84,10 @@ void semin::CompositeShape::add(std::size_t index, const semin::Shape &shape)
     throw;
   }
 
-  for (std::size_t position = 0; position < index; ++position)
+  for (size_t position = 0; position < size_; ++position)
   {
-    new_shapes[position] = shapes_[position];
-  }
-  for (std::size_t position = index; position < size_; ++position)
-  {
-    new_shapes[position + 1] = shapes_[position];
+    const size_t new_position = position < index ? position : position + 1;
+    new_shapes[new_position] = shapes_[position];
   }
   delete[] shapes_;
   shapes_ = new_shapes;
@@ -122,38 +114,38 @@ const semin::Shape &semin::CompositeShape::last() const
   return at(empty() ? 0 : size_ - 1);
 }
 
-semin::Shape &semin::CompositeShape::at(std::size_t index)
+semin::Shape &semin::CompositeShape::at(size_t index)
 {
   checkIndex(index);
   return get(index);
 }
 
-const semin::Shape &semin::CompositeShape::at(std::size_t index) const
+const semin::Shape &semin::CompositeShape::at(size_t index) const
 {
   checkIndex(index);
   return get(index);
 }
 
-semin::Shape &semin::CompositeShape::get(std::size_t index) noexcept
+semin::Shape &semin::CompositeShape::get(size_t index) noexcept
 {
   return *shapes_[index];
 }
 
-const semin::Shape &semin::CompositeShape::get(std::size_t index) const noexcept
+const semin::Shape &semin::CompositeShape::get(size_t index) const noexcept
 {
   return *shapes_[index];
 }
 
-bool semin::CompositeShape::remove(std::size_t index) noexcept
+bool semin::CompositeShape::remove(size_t index) noexcept
 {
   if (index >= size_)
   {
     return false;
   }
   delete shapes_[index];
-  for (std::size_t position = index + 1; position < size_; ++position)
+  for (size_t position = index; position + 1 < size_; ++position)
   {
-    shapes_[position - 1] = shapes_[position];
+    shapes_[position] = shapes_[position + 1];
   }
   --size_;
   shapes_[size_] = nullptr;
@@ -175,7 +167,7 @@ void semin::CompositeShape::dropLast() noexcept
 
 void semin::CompositeShape::clear() noexcept
 {
-  for (std::size_t index = 0; index < size_; ++index)
+  for (size_t index = 0; index < size_; ++index)
   {
     delete shapes_[index];
   }
@@ -184,7 +176,7 @@ void semin::CompositeShape::clear() noexcept
   size_ = 0;
 }
 
-std::size_t semin::CompositeShape::size() const noexcept
+size_t semin::CompositeShape::size() const noexcept
 {
   return size_;
 }
@@ -194,7 +186,7 @@ bool semin::CompositeShape::empty() const noexcept
   return size_ == 0;
 }
 
-void semin::CompositeShape::checkIndex(std::size_t index) const
+void semin::CompositeShape::checkIndex(size_t index) const
 {
   if (index >= size_)
   {
