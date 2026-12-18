@@ -5,11 +5,13 @@
 
 namespace belova {
   constexpr int ERROR_CODE = 1;
+  constexpr std::size_t INITIAL_CAPACITY = 16;
+  constexpr std::size_t RESULT_EXTRA_CAPACITY = 7;
 
   char * readLine(std::size_t * length)
   {
     *length = 0;
-    std::size_t capacity = 16;
+    std::size_t capacity = INITIAL_CAPACITY;
     char * buffer = static_cast< char * >(std::malloc(capacity));
 
     if (buffer == nullptr) {
@@ -125,13 +127,13 @@ namespace belova {
 
     const char * const second_string = "abc_ef";
 
-    if (input_length > std::numeric_limits< std::size_t >::max() - 7) {
+    if (input_length > std::numeric_limits< std::size_t >::max() - RESULT_EXTRA_CAPACITY) {
       std::cerr << "Error: input is too large." << '\n';
       std::free(input);
       return ERROR_CODE;
     }
 
-    const std::size_t result_capacity = input_length + 7;
+    const std::size_t result_capacity = input_length + RESULT_EXTRA_CAPACITY;
 
     char * const uncommon_result = static_cast< char * >(std::malloc(result_capacity));
     char * const vowels_result = static_cast< char * >(std::malloc(input_length + 1));
