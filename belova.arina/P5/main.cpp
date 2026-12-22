@@ -10,6 +10,14 @@
 #include <iostream>
 
 namespace {
+  constexpr double TWO = 2.0;
+  constexpr double THREE = 3.0;
+  constexpr double FOUR = 4.0;
+  constexpr double FIVE = 5.0;
+  constexpr double SIX = 6.0;
+  constexpr double EIGHT = 8.0;
+  constexpr double TEN = 10.0;
+  constexpr double FIFTEEN = 15.0;
   constexpr std::size_t SHAPE_COUNT = 6;
 
   void scaleShapes(
@@ -40,21 +48,21 @@ namespace {
   {
     const belova::rectangle_t first = shapes[0]->getFrameRect();
 
-    double min_x = first.pos.x - first.width / 2.0;
-    double max_x = first.pos.x + first.width / 2.0;
-    double min_y = first.pos.y - first.height / 2.0;
-    double max_y = first.pos.y + first.height / 2.0;
+    double min_x = first.pos.x - first.width / TWO;
+    double max_x = first.pos.x + first.width / TWO;
+    double min_y = first.pos.y - first.height / TWO;
+    double max_y = first.pos.y + first.height / TWO;
 
     for (std::size_t i = 1; i < SHAPE_COUNT; ++i) {
       const belova::rectangle_t frame = shapes[i]->getFrameRect();
 
-      min_x = std::min(min_x, frame.pos.x - frame.width / 2.0);
-      max_x = std::max(max_x, frame.pos.x + frame.width / 2.0);
-      min_y = std::min(min_y, frame.pos.y - frame.height / 2.0);
-      max_y = std::max(max_y, frame.pos.y + frame.height / 2.0);
+      min_x = std::min(min_x, frame.pos.x - frame.width / TWO);
+      max_x = std::max(max_x, frame.pos.x + frame.width / TWO);
+      min_y = std::min(min_y, frame.pos.y - frame.height / TWO);
+      max_y = std::max(max_y, frame.pos.y + frame.height / TWO);
     }
 
-    return {max_x - min_x, max_y - min_y, {(min_x + max_x) / 2.0, (min_y + max_y) / 2.0}};
+    return {max_x - min_x, max_y - min_y, {(min_x + max_x) / TWO, (min_y + max_y) / TWO}};
   }
 
   void printShapes(const std::array< belova::Shape *, SHAPE_COUNT > &shapes)
@@ -79,16 +87,16 @@ namespace {
 
 int main()
 {
-  belova::Rectangle rectangle1(4.0, 2.0, {1.0, 2.0});
-  belova::Rectangle rectangle2(3.0, 5.0, {6.0, 4.0});
+  belova::Rectangle rectangle1(FOUR, TWO, {1.0, TWO});
+  belova::Rectangle rectangle2(THREE, FIVE, {SIX, FOUR});
 
-  belova::Ellipse ellipse1(3.0, 2.0, {10.0, 3.0});
-  belova::Ellipse ellipse2(2.0, 4.0, {15.0, 5.0});
+  belova::Ellipse ellipse1(THREE, TWO, {TEN, THREE});
+  belova::Ellipse ellipse2(TWO, FOUR, {FIFTEEN, FIVE});
 
-  belova::Concave concave1({2.0, 1.0}, {0.0, 0.0}, {4.0, 0.0}, {4.0, 4.0});
-  belova::Concave concave2({8.0, 2.0}, {6.0, 1.0}, {10.0, 1.0}, {10.0, 5.0});
+  belova::Concave concave1({TWO, 1.0}, {0.0, 0.0}, {FOUR, 0.0}, {FOUR, FOUR});
+  belova::Concave concave2({EIGHT, TWO}, {SIX, 1.0}, {TEN, 1.0}, {TEN, FIVE});
 
-  std::array< belova::Shape *, SHAPE_COUNT > shapes
+  const std::array< belova::Shape *, SHAPE_COUNT > shapes
       = {&rectangle1, &rectangle2, &ellipse1, &ellipse2, &concave1, &concave2};
 
   std::cout << std::fixed << std::setprecision(2);

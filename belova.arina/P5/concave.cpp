@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
-
+namespace {
+  constexpr double TWO = 2.0;
+}
 namespace belova {
   Concave::Concave(const point_t &concave_point, const point_t &point2, const point_t &point3, const point_t &point4):
     points_{concave_point, point2, point3, point4}
@@ -20,7 +22,7 @@ namespace belova {
       sum += points_[i].x * points_[next].y - points_[next].x * points_[i].y;
     }
 
-    return std::abs(sum) / 2.0;
+    return std::abs(sum) / TWO;
   }
 
   rectangle_t Concave::getFrameRect() const
@@ -37,7 +39,7 @@ namespace belova {
       max_y = std::max(max_y, points_[i].y);
     }
 
-    return {max_x - min_x, max_y - min_y, {(min_x + max_x) / 2.0, (min_y + max_y) / 2.0}};
+    return {max_x - min_x, max_y - min_y, {(min_x + max_x) / TWO, (min_y + max_y) / TWO}};
   }
 
   void Concave::move(const point_t &point)

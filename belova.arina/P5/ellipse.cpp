@@ -1,6 +1,7 @@
 #include "ellipse.hpp"
 
 namespace {
+  constexpr double TWO = 2.0;
   constexpr double PI = 3.14159265358979323846;
 }
 
@@ -21,7 +22,7 @@ namespace belova {
 
   rectangle_t Ellipse::getFrameRect() const
   {
-    return {2.0 * radius_x_, 2.0 * radius_y_, center_};
+    return {TWO * radius_x_, TWO * radius_y_, center_};
   }
 
   void Ellipse::move(const point_t &point)
