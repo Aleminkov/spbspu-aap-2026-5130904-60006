@@ -5,7 +5,7 @@
 #include <memory>
 #include <vector>
 
-#include <shape.hpp>
+#include "../common/shape.hpp"
 
 namespace belova {
   class Composite: public Shape {

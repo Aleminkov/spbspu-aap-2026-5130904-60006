@@ -1,7 +1,7 @@
 #ifndef CONCAVE_HPP
 #define CONCAVE_HPP
 
-#include <shape.hpp>
+#include "../common/shape.hpp"
 
 namespace belova {
   class Concave: public Shape {
