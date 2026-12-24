@@ -6,7 +6,7 @@
 #include <new>
 #include <stdexcept>
 
-namespace
+namespace semin
 {
   constexpr std::size_t max_fixed_size = 10000;
 
@@ -233,12 +233,12 @@ int main(int argc, char** argv)
 
   std::size_t rows = 0;
   std::size_t cols = 0;
-  if (!readDimensions(input, rows, cols, num == 1))
+  if (!semin::readDimensions(input, rows, cols, num == 1))
   {
     return err_data;
   }
   const std::size_t total = rows * cols;
-  int fixed_matrix[max_fixed_size]{};
+  int fixed_matrix[semin::max_fixed_size]{};
   int* dyn_matrix = nullptr;
   int* matrix = fixed_matrix;
   if (num == 2 && total > 0)
@@ -255,7 +255,7 @@ int main(int argc, char** argv)
     matrix = dyn_matrix;
   }
 
-  if (!readMatrix(input, matrix, total))
+  if (!semin::readMatrix(input, matrix, total))
   {
     std::cerr << "Не удалось прочитать элементы матрицы\n";
     delete[] dyn_matrix;
@@ -264,7 +264,7 @@ int main(int argc, char** argv)
 
   input.close();
 
-  int fixed_column_maxima[max_fixed_size]{};
+  int fixed_column_maxima[semin::max_fixed_size]{};
   int* dyn_column_maxima = nullptr;
   int* column_maxima = fixed_column_maxima;
   if (num == 2 && cols > 0)
@@ -282,12 +282,12 @@ int main(int argc, char** argv)
     column_maxima = dyn_column_maxima;
   }
 
-  const std::size_t saddle_point_count = countSaddlePoints(matrix, rows, cols, column_maxima);
+  const std::size_t saddle_point_count = semin::countSaddlePoints(matrix, rows, cols, column_maxima);
   delete[] dyn_column_maxima;
 
   try
   {
-    subtractSpiralSteps(matrix, rows, cols);
+    semin::subtractSpiralSteps(matrix, rows, cols);
   }
   catch (const std::overflow_error& error)
   {
@@ -296,7 +296,7 @@ int main(int argc, char** argv)
     return err_data;
   }
 
-  const bool success = writeMatrix(argv[3], matrix, rows, cols, saddle_point_count);
+  const bool success = semin::writeMatrix(argv[3], matrix, rows, cols, saddle_point_count);
   delete[] dyn_matrix;
   return success ? 0 : err_data;
 }
