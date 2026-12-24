@@ -10,7 +10,7 @@ namespace
 {
   constexpr std::size_t max_fixed_size = 10000;
 
-  bool read_dimensions(std::istream& input, std::size_t& rows, std::size_t& cols, bool fixed)
+  bool readDimensions(std::istream& input, std::size_t& rows, std::size_t& cols, bool fixed)
   {
     long long row_count = 0;
     long long column_count = 0;
@@ -54,7 +54,7 @@ namespace
     return true;
   }
 
-  bool read_matrix(std::istream& input, int* matrix, std::size_t total)
+  bool readMatrix(std::istream& input, int* matrix, std::size_t total)
   {
     for (std::size_t index = 0; index < total; ++index)
     {
@@ -66,7 +66,7 @@ namespace
     return true;
   }
 
-  void find_column_maxima(const int* matrix, std::size_t rows, std::size_t cols, int* column_maxima)
+  void findColumnMaxima(const int* matrix, std::size_t rows, std::size_t cols, int* column_maxima)
   {
     for (std::size_t column = 0; column < cols; ++column)
     {
@@ -82,9 +82,9 @@ namespace
     }
   }
 
-  std::size_t count_saddle_points(const int* matrix, std::size_t rows, std::size_t cols, int* column_maxima)
+  std::size_t countSaddlePoints(const int* matrix, std::size_t rows, std::size_t cols, int* column_maxima)
   {
-    find_column_maxima(matrix, rows, cols, column_maxima);
+    findColumnMaxima(matrix, rows, cols, column_maxima);
     std::size_t saddle_point_count = 0;
     for (std::size_t row = 0; row < rows; ++row)
     {
@@ -110,7 +110,7 @@ namespace
     return saddle_point_count;
   }
 
-  void subtract_spiral_steps(int* matrix, std::size_t rows, std::size_t cols)
+  void subtractSpiralSteps(int* matrix, std::size_t rows, std::size_t cols)
   {
     if (rows == 0 || cols == 0)
     {
@@ -175,8 +175,7 @@ namespace
     }
   }
 
-  bool write_matrix(const char* path, const int* matrix, std::size_t rows, std::size_t cols,
-      std::size_t saddle_point_count)
+  bool writeMatrix(const char* path, const int* matrix, std::size_t rows, std::size_t cols, std::size_t count)
   {
     std::ofstream output(path);
     if (!output.is_open())
@@ -186,7 +185,7 @@ namespace
     }
 
     const std::size_t total = rows * cols;
-    output << saddle_point_count << "\n";
+    output << count << "\n";
     output << rows << " " << cols;
     for (std::size_t index = 0; index < total; ++index)
     {
@@ -234,7 +233,7 @@ int main(int argc, char** argv)
 
   std::size_t rows = 0;
   std::size_t cols = 0;
-  if (!read_dimensions(input, rows, cols, num == 1))
+  if (!readDimensions(input, rows, cols, num == 1))
   {
     return err_data;
   }
@@ -256,7 +255,7 @@ int main(int argc, char** argv)
     matrix = dyn_matrix;
   }
 
-  if (!read_matrix(input, matrix, total))
+  if (!readMatrix(input, matrix, total))
   {
     std::cerr << "Не удалось прочитать элементы матрицы\n";
     delete[] dyn_matrix;
@@ -283,12 +282,12 @@ int main(int argc, char** argv)
     column_maxima = dyn_column_maxima;
   }
 
-  const std::size_t saddle_point_count = count_saddle_points(matrix, rows, cols, column_maxima);
+  const std::size_t saddle_point_count = countSaddlePoints(matrix, rows, cols, column_maxima);
   delete[] dyn_column_maxima;
 
   try
   {
-    subtract_spiral_steps(matrix, rows, cols);
+    subtractSpiralSteps(matrix, rows, cols);
   }
   catch (const std::overflow_error& error)
   {
@@ -297,7 +296,7 @@ int main(int argc, char** argv)
     return err_data;
   }
 
-  const bool success = write_matrix(argv[3], matrix, rows, cols, saddle_point_count);
+  const bool success = writeMatrix(argv[3], matrix, rows, cols, saddle_point_count);
   delete[] dyn_matrix;
   return success ? 0 : err_data;
 }
