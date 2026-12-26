@@ -1,17 +1,12 @@
 #include <iostream>
 #include <limits>
 
-
-namespace voloschuk
-{
-  const int INVALID_INPUT_ERROR = 1;
-  const int OVERFLOW_ERROR = 2;
-  const int UNSUITABLE_DATA_ERROR = 2;
-}
+const int INVALID_INPUT_ERROR = 1;
+const int OVERFLOW_ERROR = 2;
+const int UNSUITABLE_DATA_ERROR = 2;
 
 int main()
 {
-  using namespace voloschuk;
   const unsigned max_u = std::numeric_limits< unsigned >::max();
   unsigned answer_1 = 0;
   unsigned answer_2 = 0;
