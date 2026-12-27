@@ -2,7 +2,7 @@
 #define COMPOSITE_SHAPE_HPP
 
 #include <cstddef>
-#include "../common/shape.hpp"
+#include "../shape.hpp"
 
 namespace zakirov
 {

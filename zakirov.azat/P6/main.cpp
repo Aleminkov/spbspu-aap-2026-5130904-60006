@@ -4,7 +4,7 @@
 #include "../common/shapes/ellipse.hpp"
 #include "../common/shapes/polygon.hpp"
 #include "../common/shapes/rectangle.hpp"
-#include "composite-shape.hpp"
+#include "../common/shapes/composite-shape.hpp"
 
 namespace zakirov
 {
