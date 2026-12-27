@@ -1,114 +1,121 @@
 #include <iostream>
 #include <limits>
 
-namespace sergeev {
-  const int success_code = 0;
-  const int invalid_input_code = 1;
-  const int calculation_error_code = 2;
+namespace sergeev
+{
+  class SequenceCounter
+  {
+  public:
+    void addNumber(int number) noexcept;
+    bool printResults(std::ostream &out, std::ostream &err) const;
 
-  void processNumber(int value, int & previous, int & current, int & count_10, int & count_16, int & minimum,
-      bool & has_previous, bool & has_current, bool & has_minimum, bool & overflow_10, bool & overflow_16);
+  private:
+    int previous_ = 0;
+    bool was_decreasing_ = false;
+    int triple_count_ = 0;
+    bool triple_overflow_ = false;
+    int minimum_ = 0;
+    int minimum_count_ = 0;
+    bool minimum_overflow_ = false;
 
-  int printResults(int count_10, int count_16, bool overflow_10, bool overflow_16);
+    void updateTriples(int number) noexcept;
+    void updateMinimum(int number) noexcept;
+  };
 
-  int process();
+  int process(std::istream &in, std::ostream &out, std::ostream &err);
 }
 
-void sergeev::processNumber(int value, int & previous, int & current, int & count_10, int & count_16, int & minimum,
-    bool & has_previous, bool & has_current, bool & has_minimum, bool & overflow_10, bool & overflow_16)
+void sergeev::SequenceCounter::addNumber(int number) noexcept
 {
-  if (!has_previous) {
-    previous = value;
-    has_previous = true;
-  } else if (!has_current) {
-    current = value;
-    has_current = true;
-  } else {
-    if (current < previous && current > value) {
-      if (!overflow_10) {
-        if (count_10 == std::numeric_limits< int >::max()) {
-          overflow_10 = true;
-        } else {
-          ++count_10;
-        }
-      }
-    }
-
-    previous = current;
-    current = value;
+  if (minimum_count_ == 0)
+  {
+    previous_ = number;
+    minimum_ = number;
   }
+  updateTriples(number);
+  updateMinimum(number);
+}
 
-  if (!has_minimum) {
-    minimum = value;
-    count_16 = 1;
-    has_minimum = true;
-  } else if (value < minimum) {
-    minimum = value;
-    count_16 = 1;
-    overflow_16 = false;
-  } else if (value == minimum) {
-    if (!overflow_16) {
-      if (count_16 == std::numeric_limits< int >::max()) {
-        overflow_16 = true;
-      } else {
-        ++count_16;
-      }
+void sergeev::SequenceCounter::updateTriples(int number) noexcept
+{
+  const bool decreasing = number < previous_;
+  if (was_decreasing_ && decreasing)
+  {
+    if (triple_count_ == std::numeric_limits< int >::max())
+    {
+      triple_overflow_ = true;
+    }
+    else
+    {
+      ++triple_count_;
     }
   }
+  was_decreasing_ = decreasing;
+  previous_ = number;
 }
 
-int sergeev::printResults(int count_10, int count_16, bool overflow_10, bool overflow_16)
+void sergeev::SequenceCounter::updateMinimum(int number) noexcept
 {
-  int result_code = success_code;
-
-  if (overflow_10) {
-    std::cerr << "error calculation 10\n";
-    result_code = calculation_error_code;
-  } else {
-    std::cout << count_10 << '\n';
+  if (number < minimum_)
+  {
+    minimum_ = number;
+    minimum_count_ = 0;
+    minimum_overflow_ = false;
   }
-
-  if (overflow_16) {
-    std::cerr << "error calculation 16\n";
-    result_code = calculation_error_code;
-  } else {
-    std::cout << count_16 << '\n';
+  if (number == minimum_)
+  {
+    if (minimum_count_ == std::numeric_limits< int >::max())
+    {
+      minimum_overflow_ = true;
+    }
+    else
+    {
+      ++minimum_count_;
+    }
   }
-
-  return result_code;
 }
 
-int sergeev::process()
+bool sergeev::SequenceCounter::printResults(std::ostream &out, std::ostream &err) const
 {
-  int previous = 0;
-  int current = 0;
-  int value = 0;
-
-  int count_10 = 0;
-  int count_16 = 0;
-  int minimum = 0;
-
-  bool has_previous = false;
-  bool has_current = false;
-  bool has_minimum = false;
-
-  bool overflow_10 = false;
-  bool overflow_16 = false;
-
-  while (std::cin >> value && value != 0) {
-    sergeev::processNumber(value, previous, current, count_10, count_16, minimum, has_previous, has_current,
-        has_minimum, overflow_10, overflow_16);
+  if (triple_overflow_)
+  {
+    err << "error calculation 10\n";
+  }
+  else
+  {
+    out << triple_count_ << '\n';
   }
 
-  if (!std::cin) {
-    std::cerr << "error import\n";
-    return invalid_input_code;
+  if (minimum_overflow_)
+  {
+    err << "error calculation 16\n";
   }
+  else
+  {
+    out << minimum_count_ << '\n';
+  }
+  return !triple_overflow_ && !minimum_overflow_;
+}
 
-  return sergeev::printResults(count_10, count_16, overflow_10, overflow_16);
+int sergeev::process(std::istream &in, std::ostream &out, std::ostream &err)
+{
+  SequenceCounter counter;
+  int number = 0;
+  while ((in >> number) && (number != 0))
+  {
+    counter.addNumber(number);
+  }
+  if (!in)
+  {
+    const int invalid_input = 1;
+    err << "error import\n";
+    return invalid_input;
+  }
+  const int calculation_error = 2;
+  return counter.printResults(out, err) ? 0 : calculation_error;
 }
 
 int main()
 {
-  return sergeev::process();
+  return sergeev::process(std::cin, std::cout, std::cerr);
 }
