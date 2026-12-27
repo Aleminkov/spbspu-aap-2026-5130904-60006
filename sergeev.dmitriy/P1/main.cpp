@@ -1,8 +1,7 @@
 #include <iostream>
 #include <limits>
 
-namespace sergeev
-{
+namespace sergeev {
   class SequenceCounter {
   public:
     void addNumber(int number) noexcept;
@@ -40,8 +39,7 @@ void sergeev::SequenceCounter::updateTriples(int number) noexcept
   if (was_decreasing_ && decreasing) {
     if (triple_count_ == std::numeric_limits< int >::max()) {
       triple_overflow_ = true;
-    }
-    else {
+    } else {
       ++triple_count_;
     }
   }
@@ -59,8 +57,7 @@ void sergeev::SequenceCounter::updateMinimum(int number) noexcept
   if (number == minimum_) {
     if (minimum_count_ == std::numeric_limits< int >::max()) {
       minimum_overflow_ = true;
-    }
-    else {
+    } else {
       ++minimum_count_;
     }
   }
@@ -70,15 +67,13 @@ bool sergeev::SequenceCounter::printResults(std::ostream &out, std::ostream &err
 {
   if (triple_overflow_) {
     err << "error calculation 10\n";
-  }
-  else {
+  } else {
     out << triple_count_ << '\n';
   }
 
   if (minimum_overflow_) {
     err << "error calculation 16\n";
-  }
-  else {
+  } else {
     out << minimum_count_ << '\n';
   }
   return !triple_overflow_ && !minimum_overflow_;
