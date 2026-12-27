@@ -42,3 +42,8 @@ void podvalnyj::Rectangle::scale(double factor)
   frame_.width *= factor;
   frame_.height *= factor;
 }
+
+podvalnyj::Rectangle * podvalnyj::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}

@@ -1,7 +1,8 @@
 #ifndef BASE_TYPES_HPP
 #define BASE_TYPES_HPP
 
-namespace haidov {
+namespace haidov
+{
   struct point_t
   {
     float x, y;

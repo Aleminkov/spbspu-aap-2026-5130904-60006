@@ -6,7 +6,7 @@
 podvalnyj::Triangle::Triangle(point_t first, point_t second, point_t third):
   vertices_{first, second, third}
 {
-  const double area = getArea();
+  const double area = Triangle::getArea();
   if (!(area > 0.0) || !std::isfinite(area))
   {
     throw std::invalid_argument("Invalid triangle");
@@ -64,4 +64,9 @@ void podvalnyj::Triangle::scale(double factor)
     vertex.x = center.x + (vertex.x - center.x) * factor;
     vertex.y = center.y + (vertex.y - center.y) * factor;
   }
+}
+
+podvalnyj::Triangle * podvalnyj::Triangle::clone() const
+{
+  return new Triangle(*this);
 }

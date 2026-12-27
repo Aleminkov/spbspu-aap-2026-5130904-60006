@@ -45,3 +45,8 @@ void podvalnyj::Ellipse::scale(double factor)
   radius_x_ *= factor;
   radius_y_ *= factor;
 }
+
+podvalnyj::Ellipse * podvalnyj::Ellipse::clone() const
+{
+  return new Ellipse(*this);
+}
