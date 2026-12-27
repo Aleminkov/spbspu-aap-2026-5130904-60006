@@ -1,5 +1,4 @@
 #include <cstddef>
-#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -66,48 +65,52 @@ namespace semin
     return true;
   }
 
-  void findColumnMaxima(const int* matrix, std::size_t rows, std::size_t cols, int* column_maxima)
+  std::size_t countSaddlePoints(const int* matrix, std::size_t rows, std::size_t cols)
   {
-    for (std::size_t column = 0; column < cols; ++column)
+    if (rows == 0 || cols == 0)
     {
-      column_maxima[column] = matrix[column];
-      for (std::size_t row = 1; row < rows; ++row)
-      {
-        const int value = matrix[row * cols + column];
-        if (value > column_maxima[column])
-        {
-          column_maxima[column] = value;
-        }
-      }
+      return 0;
     }
-  }
 
-  std::size_t countSaddlePoints(const int* matrix, std::size_t rows, std::size_t cols, int* column_maxima)
-  {
-    findColumnMaxima(matrix, rows, cols, column_maxima);
-    std::size_t saddle_point_count = 0;
+    int maximin = std::numeric_limits< int >::min();
+    std::size_t matching_rows = 0;
     for (std::size_t row = 0; row < rows; ++row)
     {
-      int row_minimum = matrix[row * cols];
-      for (std::size_t column = 1; column < cols; ++column)
+      int minimum = matrix[row * cols];
+      for (std::size_t col = 1; col < cols; ++col)
       {
-        const int value = matrix[row * cols + column];
-        if (value < row_minimum)
+        const int value = matrix[row * cols + col];
+        if (value < minimum)
         {
-          row_minimum = value;
+          minimum = value;
         }
       }
 
-      for (std::size_t column = 0; column < cols; ++column)
+      if (minimum > maximin)
       {
-        const int value = matrix[row * cols + column];
-        if (value == row_minimum && value == column_maxima[column])
-        {
-          ++saddle_point_count;
-        }
+        maximin = minimum;
+        matching_rows = 1;
+      }
+      else if (minimum == maximin)
+      {
+        ++matching_rows;
       }
     }
-    return saddle_point_count;
+
+    std::size_t matching_cols = 0;
+    for (std::size_t col = 0; col < cols; ++col)
+    {
+      std::size_t row = 0;
+      while (row < rows && matrix[row * cols + col] <= maximin)
+      {
+        ++row;
+      }
+      if (row == rows)
+      {
+        ++matching_cols;
+      }
+    }
+    return matching_rows * matching_cols;
   }
 
   void subtractSpiralSteps(int* matrix, std::size_t rows, std::size_t cols)
@@ -203,6 +206,28 @@ namespace semin
     }
     return true;
   }
+
+  bool processMatrix(std::ifstream& input, const char* path, int* matrix, std::size_t rows, std::size_t cols)
+  {
+    if (!readMatrix(input, matrix, rows * cols))
+    {
+      std::cerr << "Не удалось прочитать элементы матрицы\n";
+      return false;
+    }
+    input.close();
+
+    const std::size_t count = countSaddlePoints(matrix, rows, cols);
+    try
+    {
+      subtractSpiralSteps(matrix, rows, cols);
+    }
+    catch (const std::overflow_error& error)
+    {
+      std::cerr << error.what() << "\n";
+      return false;
+    }
+    return writeMatrix(path, matrix, rows, cols, count);
+  }
 }
 
 int main(int argc, char** argv)
@@ -210,15 +235,18 @@ int main(int argc, char** argv)
   const int err_args = 1;
   const int err_data = 2;
 
-  if (argc != 4)
+  constexpr int expected_argc = 4;
+  constexpr char fixed_mode = '1';
+  constexpr char dynamic_mode = '2';
+
+  if (argc != expected_argc)
   {
     std::cerr << "Неверное количество аргументов командной строки\n";
     return err_args;
   }
 
-  char* end_ptr = nullptr;
-  const long num = std::strtol(argv[1], &end_ptr, 10);
-  if (*argv[1] == '\0' || *end_ptr != '\0' || (num != 1 && num != 2))
+  const char mode = argv[1][0];
+  if ((mode != fixed_mode && mode != dynamic_mode) || argv[1][1] != '\0')
   {
     std::cerr << "Неверный первый параметр командной строки\n";
     return err_args;
@@ -233,70 +261,29 @@ int main(int argc, char** argv)
 
   std::size_t rows = 0;
   std::size_t cols = 0;
-  if (!semin::readDimensions(input, rows, cols, num == 1))
+  if (!semin::readDimensions(input, rows, cols, mode == fixed_mode))
   {
     return err_data;
   }
-  const std::size_t total = rows * cols;
-  int fixed_matrix[semin::max_fixed_size]{};
-  int* dyn_matrix = nullptr;
-  int* matrix = fixed_matrix;
-  if (num == 2 && total > 0)
+
+  if (mode == fixed_mode)
   {
-    try
-    {
-      dyn_matrix = new int[total];
-    }
-    catch (const std::bad_alloc&)
-    {
-      std::cerr << "Ошибка выделения динамической памяти\n";
-      return err_data;
-    }
-    matrix = dyn_matrix;
+    int matrix[semin::max_fixed_size];
+    return semin::processMatrix(input, argv[3], matrix, rows, cols) ? 0 : err_data;
   }
 
-  if (!semin::readMatrix(input, matrix, total))
-  {
-    std::cerr << "Не удалось прочитать элементы матрицы\n";
-    delete[] dyn_matrix;
-    return err_data;
-  }
-
-  input.close();
-
-  int fixed_column_maxima[semin::max_fixed_size]{};
-  int* dyn_column_maxima = nullptr;
-  int* column_maxima = fixed_column_maxima;
-  if (num == 2 && cols > 0)
-  {
-    try
-    {
-      dyn_column_maxima = new int[cols];
-    }
-    catch (const std::bad_alloc&)
-    {
-      std::cerr << "Ошибка выделения памяти для максимумов столбцов\n";
-      delete[] dyn_matrix;
-      return err_data;
-    }
-    column_maxima = dyn_column_maxima;
-  }
-
-  const std::size_t saddle_point_count = semin::countSaddlePoints(matrix, rows, cols, column_maxima);
-  delete[] dyn_column_maxima;
-
+  int* matrix = nullptr;
   try
   {
-    semin::subtractSpiralSteps(matrix, rows, cols);
+    matrix = new int[rows * cols];
   }
-  catch (const std::overflow_error& error)
+  catch (const std::bad_alloc&)
   {
-    std::cerr << error.what() << "\n";
-    delete[] dyn_matrix;
+    std::cerr << "Ошибка выделения динамической памяти\n";
     return err_data;
   }
 
-  const bool success = semin::writeMatrix(argv[3], matrix, rows, cols, saddle_point_count);
-  delete[] dyn_matrix;
+  const bool success = semin::processMatrix(input, argv[3], matrix, rows, cols);
+  delete[] matrix;
   return success ? 0 : err_data;
 }
