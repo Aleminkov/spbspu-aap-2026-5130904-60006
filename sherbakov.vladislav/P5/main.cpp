@@ -19,7 +19,7 @@ namespace sherbakov
   const double tri_bx = 4.0;
   const double tri_cy = 3.0;
   const double zero = 0.0;
-  
+
   rectangle_t getOverallFrameRect(Shape** shapes, size_t count)
   {
     rectangle_t overall = shapes[0]->getFrameRect();
@@ -30,14 +30,14 @@ namespace sherbakov
       const double max_x = std::max(overall.pos.x + overall.width / half, r.pos.x + r.width / half);
       const double min_y = std::min(overall.pos.y - overall.height / half, r.pos.y - r.height / half);
       const double max_y = std::max(overall.pos.y + overall.height / half, r.pos.y + r.height / half);
-  
+
       overall.width = max_x - min_x;
       overall.height = max_y - min_y;
       overall.pos = point_t{(min_x + max_x) / half, (min_y + max_y) / half};
     }
     return overall;
   }
-  
+
   void scaleShapes(Shape** shapes, size_t count, const point_t& pivot, double k)
   {
     for (size_t i = 0; i < count; ++i)
@@ -50,7 +50,7 @@ namespace sherbakov
       shapes[i]->scale(k);
     }
   }
-  
+
   void printShapesInfo(Shape** shapes, size_t count)
   {
     double total_area = 0;
@@ -64,7 +64,7 @@ namespace sherbakov
       total_area += shapes[i]->getArea();
     }
     std::cout << "Total area: " << total_area << std::endl;
-  
+
     const rectangle_t overall = getOverallFrameRect(shapes, count);
     std::cout << "Overall Bounding Box:" << std::endl
               << "Width: " << overall.width << std::endl
