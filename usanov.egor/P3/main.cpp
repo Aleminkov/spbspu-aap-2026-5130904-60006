@@ -7,6 +7,12 @@
 namespace usanov
 {
   constexpr std::size_t maxFixedSize = 10000;
+  constexpr int exitSuccess = 0;
+  constexpr int exitUsageError = 1;
+  constexpr int exitFileError = 1;
+  constexpr int exitInvalidInput = 2;
+  constexpr char modeFixed = '1';
+  constexpr char modeDynamic = '2';
 
   bool readSize(std::istream & input, std::size_t & rows, std::size_t & cols)
   {
@@ -133,14 +139,14 @@ int main(int argc, char ** argv)
   if (argc != 4)
   {
     std::cerr << "Usage: " << argv[0] << " num input output\n";
-    return 1;
+    return usanov::exitUsageError;
   }
 
   const char * const mode = argv[1];
-  if ((mode[0] != '1' && mode[0] != '2') || mode[1] != '\0')
+  if ((mode[0] != usanov::modeFixed && mode[0] != usanov::modeDynamic) || mode[1] != '\0')
   {
     std::cerr << "Error: first parameter must be 1 or 2\n";
-    return 1;
+    return usanov::exitUsageError;
   }
   const char * const input_path = argv[2];
   const char * const output_path = argv[3];
@@ -149,17 +155,17 @@ int main(int argc, char ** argv)
   if (!input)
   {
     std::cerr << "Error: cannot open input file\n";
-    return 1;
+    return usanov::exitFileError;
   }
   std::ofstream output(output_path);
   if (!output)
   {
     std::cerr << "Error: cannot open output file\n";
-    return 1;
+    return usanov::exitFileError;
   }
 
   bool ok = false;
-  if (mode[0] == '1')
+  if (mode[0] == usanov::modeFixed)
   {
     ok = usanov::runFixed(input, output);
   }
@@ -171,7 +177,7 @@ int main(int argc, char ** argv)
   if (!ok)
   {
     std::cerr << "Error: input is not a matrix\n";
-    return 2;
+    return usanov::exitInvalidInput;
   }
-  return 0;
+  return usanov::exitSuccess;
 }
