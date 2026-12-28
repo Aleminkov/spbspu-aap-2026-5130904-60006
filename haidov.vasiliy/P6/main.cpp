@@ -48,7 +48,7 @@ namespace haidov
     }
   }
 
-  void print_rectangle(Complex& complex)
+  void printRectangle(Complex& complex)
   {
     const float notMagicalNumber = 0.5;
     point_t low = complex.first().getFrameRect().pos;
