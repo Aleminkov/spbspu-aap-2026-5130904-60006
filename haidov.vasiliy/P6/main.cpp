@@ -85,7 +85,7 @@ namespace haidov
     complex.append(sq1);
     complex.append(sq2);
     print(complex);
-    print_rectangle(complex);
+    printRectangle(complex);
     float x = 0;
     float y = 0;
     float scale = 0;
@@ -112,7 +112,7 @@ namespace haidov
       complex.get(i).scale(scale);
     }
     print(complex);
-    print_rectangle(complex);
+    printRectangle(complex);
     return CORRECT_RESULT;
   }
 }
