@@ -63,7 +63,8 @@ namespace haidov
     }
     const float width = up.x - low.x;
     const float height = up.y - low.y;
-    std::cout << "Complex shape frame rect: { x: " << low.x + width * notMagicalNumber << ", y: " << low.y + height * notMagicalNumber << ", width: " << width << ", height: " << height << " }\n";
+    std::cout << "Complex shape frame rect: { x: " << low.x + width * notMagicalNumber << ", y: " <<
+      low.y + height * notMagicalNumber << ", width: " << width << ", height: " << height << " }\n";
   }
 
   int lab()
