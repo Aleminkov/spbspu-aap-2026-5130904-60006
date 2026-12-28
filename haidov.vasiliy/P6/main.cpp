@@ -48,6 +48,24 @@ namespace haidov
     }
   }
 
+  void print_rectangle(Complex& complex)
+  {
+    const float notMagicalNumber = 0.5;
+    point_t low = complex.first().getFrameRect().pos;
+    point_t up = low;
+    for (size_t i = 0; i < complex.size(); ++i)
+    {
+      const rectangle_t rect = complex.get(i).getFrameRect();
+      low.x = std::min(low.x, rect.pos.x - rect.width * notMagicalNumber);
+      low.y = std::min(low.y, rect.pos.y - rect.height * notMagicalNumber);
+      up.x = std::max(up.x, rect.pos.x + rect.width * notMagicalNumber);
+      up.y = std::max(low.y, rect.pos.y + rect.height * notMagicalNumber);
+    }
+    const float width = up.x - low.x;
+    const float height = up.y - low.y;
+    std::cout << "Complex shape frame rect: { x: " << low.x + width * notMagicalNumber << ", y: " << low.y + height * notMagicalNumber << ", width: " << width << ", height: " << height << " }\n";
+  }
+
   int lab()
   {
     const Rectangle rect1(rect1width, rect1height, {rect1x, rect1y});
@@ -66,6 +84,7 @@ namespace haidov
     complex.append(sq1);
     complex.append(sq2);
     print(complex);
+    print_rectangle(complex);
     float x = 0;
     float y = 0;
     float scale = 0;
@@ -92,6 +111,7 @@ namespace haidov
       complex.get(i).scale(scale);
     }
     print(complex);
+    print_rectangle(complex);
     return CORRECT_RESULT;
   }
 }
