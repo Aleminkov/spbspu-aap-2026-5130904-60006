@@ -19,6 +19,7 @@ namespace sherbakov
   const double tri_bx = 4.0;
   const double tri_cy = 3.0;
   const double zero = 0.0;
+  const int err_code = 1;
 
   rectangle_t getOverallFrameRect(Shape** shapes, size_t count)
   {
@@ -93,7 +94,7 @@ int main()
     {
       delete shapes[i];
     }
-    return 1;
+    return err_code;
   }
 
   std::cout << "Before scaling:" << std::endl;
@@ -110,7 +111,7 @@ int main()
     {
       delete shapes[i];
     }
-    return 1;
+    return err_code;
   }
 
   if (k <= 0)
@@ -120,7 +121,7 @@ int main()
     {
       delete shapes[i];
     }
-    return 1;
+    return err_code;
   }
 
   try
@@ -134,7 +135,7 @@ int main()
     {
       delete shapes[i];
     }
-    return 1;
+    return err_code;
   }
 
   std::cout << "After scaling:" << std::endl;
