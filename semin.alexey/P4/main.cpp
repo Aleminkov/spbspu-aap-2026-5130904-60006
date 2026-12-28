@@ -5,8 +5,7 @@
 #include <limits>
 #include <new>
 
-namespace semin
-{
+namespace semin {
   char* readLine(std::istream& in)
   {
     std::size_t capacity = 10;
