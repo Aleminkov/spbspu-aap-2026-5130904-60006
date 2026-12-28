@@ -1,5 +1,4 @@
 #include <cstddef>
-#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -102,8 +101,10 @@ namespace chizhova
     constexpr int argument_error = 1;
     constexpr int data_error = 2;
     constexpr int expected_argc = 4;
+    constexpr char fixed_mode = '1';
+    constexpr char dynamic_mode = '2';
     constexpr std::size_t stack_capacity = 10000;
-    if (argc != expected_argc || (std::strcmp(argv[1], "1") != 0 && std::strcmp(argv[1], "2") != 0))
+    if (argc != expected_argc || (argv[1][0] != fixed_mode && argv[1][0] != dynamic_mode) || argv[1][1] != '\0')
     {
       std::cerr << "Invalid arguments\n";
       return argument_error;
@@ -130,7 +131,7 @@ namespace chizhova
     }
     const std::size_t size = rows * cols;
     bool success = false;
-    if (std::strcmp(argv[1], "1") == 0)
+    if (argv[1][0] == fixed_mode)
     {
       if (size > stack_capacity)
       {
