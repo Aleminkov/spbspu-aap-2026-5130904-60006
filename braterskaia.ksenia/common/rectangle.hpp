@@ -11,6 +11,7 @@ namespace braterskaia
     Rectangle(const point_t& pos, double width, double height);
     Rectangle(double width, double height);
 
+    Shape* clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& pos) override;
