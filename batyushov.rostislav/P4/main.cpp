@@ -43,14 +43,7 @@ namespace batyushov
     for (; src[i] != '\0'; ++i)
     {
       const unsigned char symbol = static_cast< unsigned char >(src[i]);
-      if (std::isupper(symbol))
-      {
-        dest[i] = static_cast< char >(std::tolower(symbol));
-      }
-      else
-      {
-        dest[i] = src[i];
-      }
+      dest[i] = static_cast< char >(std::tolower(symbol));
     }
     dest[i] = '\0';
     return dest;
@@ -72,8 +65,10 @@ namespace batyushov
           delete[] buf;
           throw std::length_error("string is too long");
         }
+
         const std::size_t new_capacity = capacity * 2;
         char *new_buf = nullptr;
+
         try
         {
           new_buf = new char[new_capacity];
@@ -83,16 +78,26 @@ namespace batyushov
           delete[] buf;
           throw;
         }
+
         for (std::size_t i = 0; i < size; ++i)
         {
           new_buf[i] = buf[i];
         }
+
         delete[] buf;
         buf = new_buf;
         capacity = new_capacity;
       }
+
       buf[size++] = symbol;
     }
+
+    if (std::cin.bad() || (std::cin.fail() && !std::cin.eof()) || size == 0)
+    {
+      delete[] buf;
+      throw std::ios_base::failure("failed to read input");
+    }
+
     buf[size] = '\0';
     return buf;
   }
@@ -107,20 +112,19 @@ namespace batyushov
       line = readLine();
       result = new char[strLen(line) + 1];
     }
+    catch (const std::ios_base::failure &)
+    {
+      delete[] line;
+      delete[] result;
+      std::cerr << inputErrorMessage;
+      return inputError;
+    }
     catch (const std::exception &)
     {
       delete[] line;
       delete[] result;
       std::cerr << allocErrorMessage;
       return allocError;
-    }
-
-    if (std::cin.bad() || line[0] == '\0')
-    {
-      delete[] line;
-      delete[] result;
-      std::cerr << inputErrorMessage;
-      return inputError;
     }
 
     std::cout << removeDec(result, line) << '\n';
