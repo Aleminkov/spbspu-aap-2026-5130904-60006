@@ -1,4 +1,4 @@
-#include "composite.hpp"
+#include "../common/composite-shape.hpp"
 
 #include "../common/rectangle.hpp"
 
