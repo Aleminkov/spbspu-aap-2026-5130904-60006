@@ -3,9 +3,9 @@
 #include <cstddef>
 #include <exception>
 #include <iostream>
-#include "rectangle.hpp"
-#include "rubber.hpp"
-#include "concave.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/rubber.hpp"
+#include "../common/concave.hpp"
 
 namespace zorin {
   void printFrame(const rectangle_t & r)
