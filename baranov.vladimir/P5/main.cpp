@@ -2,10 +2,10 @@
 #include <exception>
 #include <iomanip>
 #include <iostream>
-#include "rectangle.hpp"
-#include "shape-utilities.hpp"
-#include "square.hpp"
-#include "triangle.hpp"
+#include <rectangle.hpp>
+#include <shape-utilities.hpp>
+#include <square.hpp>
+#include <triangle.hpp>
 
 int main()
 {

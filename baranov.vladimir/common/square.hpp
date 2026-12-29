@@ -1,7 +1,7 @@
 #ifndef SQUARE_HPP
 #define SQUARE_HPP
 
-#include "rectangle.hpp"
+#include <rectangle.hpp>
 
 namespace baranov
 {
