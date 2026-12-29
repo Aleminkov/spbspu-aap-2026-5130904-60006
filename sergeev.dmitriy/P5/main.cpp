@@ -102,7 +102,6 @@ void sergeev::printShapes(std::ostream& out, const Shape* const* shapes, size_t 
 
 int main()
 {
-
   const int inputError = 1;
   const int processingError = 2;
 
