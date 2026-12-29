@@ -3,7 +3,7 @@
 
 #include <cstddef>
 #include <iosfwd>
-#include <shape.hpp>
+#include "shape.hpp"
 
 namespace baranov
 {
