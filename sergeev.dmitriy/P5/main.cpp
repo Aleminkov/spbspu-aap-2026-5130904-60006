@@ -102,6 +102,11 @@ void sergeev::printShapes(std::ostream& out, const Shape* const* shapes, size_t 
 
 int main()
 {
+
+  const int inputError = 1;
+  const int processingError = 2;
+
+  
   try
   {
     const double rectangle1X = 5.0;
@@ -147,7 +152,7 @@ int main()
     if (!(std::cin >> pos.x >> pos.y >> factor) || !sergeev::isFinite(pos) || !sergeev::isPositive(factor))
     {
       std::cerr << "Invalid scaling parameters\n";
-      return 1;
+      return inputError;
     }
     sergeev::scaleShapes(shapes, count, pos, factor);
     std::cout << "After scaling:\n";
@@ -155,13 +160,13 @@ int main()
     if (!std::cout)
     {
       std::cerr << "Output error\n";
-      return 2;
+      return processingError;
     }
   }
   catch (const std::exception& error)
   {
     std::cerr << error.what() << '\n';
-    return 2;
+    return processingError;
   }
   return 0;
 }
