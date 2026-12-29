@@ -35,7 +35,7 @@ namespace aleshin
     out << ", width: " << r.width << ", height: " << r.height << "]";
   }
 
-  static void printInfo(std::ostream & out, const char * const title, const Shape * const * const shapes)
+  static void printInfo(std::ostream &out, const char *const title, const Shape *const *const shapes)
   {
     out << "=== " << title << " ===\n";
     for (std::size_t i = 0; i < SHAPES_COUNT; ++i)
@@ -66,7 +66,8 @@ int main()
   try
   {
     shapes[0] = new aleshin::Rectangle(aleshin::point_t{0.0, 0.0}, aleshin::RECTANGLE_WIDTH, aleshin::RECTANGLE_HEIGHT);
-    shapes[1] = new aleshin::Rectangle(aleshin::point_t{aleshin::CORNERS_LEFT, aleshin::CORNERS_BOTTOM}, aleshin::point_t{aleshin::CORNERS_RIGHT, aleshin::CORNERS_TOP});
+    shapes[1] = new aleshin::Rectangle(aleshin::point_t{aleshin::CORNERS_LEFT, aleshin::CORNERS_BOTTOM},
+      aleshin::point_t{aleshin::CORNERS_RIGHT, aleshin::CORNERS_TOP});
     shapes[2] = new aleshin::Square(aleshin::point_t{aleshin::SQUARE_CENTER, aleshin::SQUARE_CENTER}, aleshin::SQUARE_SIDE);
     shapes[3] = new aleshin::Circle(aleshin::point_t{aleshin::CIRCLE_CENTER, aleshin::CIRCLE_CENTER}, aleshin::CIRCLE_RADIUS);
     shapes[4] = new aleshin::Circle(aleshin::point_t{aleshin::SMALL_CIRCLE_X, aleshin::SMALL_CIRCLE_Y}, aleshin::SMALL_CIRCLE_RADIUS);
