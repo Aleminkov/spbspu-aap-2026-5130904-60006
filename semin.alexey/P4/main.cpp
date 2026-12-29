@@ -1,15 +1,17 @@
 #include <cctype>
 #include <cstddef>
-#include <cstring>
 #include <iostream>
 #include <limits>
 #include <new>
 
 namespace semin {
-  char* readLine(std::istream& in)
+  constexpr int inputError = 1;
+  constexpr int memoryError = 1;
+
+  char* readLine(std::istream& in, std::size_t& length)
   {
     std::size_t capacity = 10;
-    std::size_t length = 0;
+    length = 0;
     char* text = new char[capacity];
     char character = '\0';
 
@@ -87,16 +89,17 @@ int main()
   char* text = nullptr;
   char* result = nullptr;
   try {
-    text = semin::readLine(std::cin);
+    std::size_t length = 0;
+    text = semin::readLine(std::cin, length);
     if (!text) {
       std::cerr << "input error\n";
-      return 1;
+      return semin::inputError;
     }
-    result = new char[std::strlen(text) + 1];
+    result = new char[length + 1];
   } catch (const std::bad_alloc&) {
     delete[] text;
     std::cerr << "memory allocation error\n";
-    return 1;
+    return semin::memoryError;
   }
 
   std::cout << semin::replaceSymbol(result, text, 'c', 'b') << '\n';
