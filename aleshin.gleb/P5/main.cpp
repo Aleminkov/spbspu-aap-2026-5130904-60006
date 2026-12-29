@@ -1,4 +1,3 @@
-
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
@@ -36,19 +35,15 @@ namespace aleshin
     out << ", width: " << r.width << ", height: " << r.height << "]";
   }
 
-  static void printInfo(std::ostream & out, const char * const title,
-      const Shape * const * const shapes)
+  static void printInfo(std::ostream & out, const char * const title, const Shape * const * const shapes)
   {
     out << "=== " << title << " ===\n";
-
     for (std::size_t i = 0; i < SHAPES_COUNT; ++i)
     {
-      out << "Shape " << i + 1 << ": area = " << shapes[i]->getArea()
-          << ", frame = ";
+      out << "Shape " << i + 1 << ": area = " << shapes[i]->getArea() << ", frame = ";
       printFrame(out, shapes[i]->getFrameRect());
       out << "\n";
     }
-
     out << "Total area: " << getTotalArea(shapes, SHAPES_COUNT) << "\n";
     out << "Total frame: ";
     printFrame(out, getTotalFrameRect(shapes, SHAPES_COUNT));
@@ -66,29 +61,15 @@ namespace aleshin
 
 int main()
 {
-  aleshin::Shape * shapes[aleshin::SHAPES_COUNT] =
-      {nullptr, nullptr, nullptr, nullptr, nullptr};
+  aleshin::Shape * shapes[aleshin::SHAPES_COUNT] = {nullptr, nullptr, nullptr, nullptr, nullptr};
 
   try
   {
-    shapes[0] = new aleshin::Rectangle(aleshin::point_t{0.0, 0.0},
-        aleshin::RECTANGLE_WIDTH, aleshin::RECTANGLE_HEIGHT);
-
-    shapes[1] = new aleshin::Rectangle(
-        aleshin::point_t{aleshin::CORNERS_LEFT, aleshin::CORNERS_BOTTOM},
-        aleshin::point_t{aleshin::CORNERS_RIGHT, aleshin::CORNERS_TOP});
-
-    shapes[2] = new aleshin::Square(
-        aleshin::point_t{aleshin::SQUARE_CENTER, aleshin::SQUARE_CENTER},
-        aleshin::SQUARE_SIDE);
-
-    shapes[3] = new aleshin::Circle(
-        aleshin::point_t{aleshin::CIRCLE_CENTER, aleshin::CIRCLE_CENTER},
-        aleshin::CIRCLE_RADIUS);
-
-    shapes[4] = new aleshin::Circle(
-        aleshin::point_t{aleshin::SMALL_CIRCLE_X, aleshin::SMALL_CIRCLE_Y},
-        aleshin::SMALL_CIRCLE_RADIUS);
+    shapes[0] = new aleshin::Rectangle(aleshin::point_t{0.0, 0.0}, aleshin::RECTANGLE_WIDTH, aleshin::RECTANGLE_HEIGHT);
+    shapes[1] = new aleshin::Rectangle(aleshin::point_t{aleshin::CORNERS_LEFT, aleshin::CORNERS_BOTTOM}, aleshin::point_t{aleshin::CORNERS_RIGHT, aleshin::CORNERS_TOP});
+    shapes[2] = new aleshin::Square(aleshin::point_t{aleshin::SQUARE_CENTER, aleshin::SQUARE_CENTER}, aleshin::SQUARE_SIDE);
+    shapes[3] = new aleshin::Circle(aleshin::point_t{aleshin::CIRCLE_CENTER, aleshin::CIRCLE_CENTER}, aleshin::CIRCLE_RADIUS);
+    shapes[4] = new aleshin::Circle(aleshin::point_t{aleshin::SMALL_CIRCLE_X, aleshin::SMALL_CIRCLE_Y}, aleshin::SMALL_CIRCLE_RADIUS);
   }
   catch (const std::exception & e)
   {
