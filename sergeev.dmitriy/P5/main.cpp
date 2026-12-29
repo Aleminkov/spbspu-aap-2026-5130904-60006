@@ -106,7 +106,6 @@ int main()
   const int inputError = 1;
   const int processingError = 2;
 
-  
   try
   {
     const double rectangle1X = 5.0;
