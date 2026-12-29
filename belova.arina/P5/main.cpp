@@ -1,6 +1,6 @@
-#include "concave.hpp"
-#include "ellipse.hpp"
-#include "rectangle.hpp"
+#include "../common/concave.hpp"
+#include "../common/ellipse.hpp"
+#include "../common/rectangle.hpp"
 
 #include <algorithm>
 #include <array>
