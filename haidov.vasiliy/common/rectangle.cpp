@@ -44,4 +44,9 @@ namespace haidov
     return os << "Rectangle: { x : " << pos.x << ", y: " << pos.y << ", width: " << width << ", height: " << height
               << " }";
   }
+
+  Shape *Rectangle::clone() const
+  {
+    return new Rectangle(*this);
+  }
 }

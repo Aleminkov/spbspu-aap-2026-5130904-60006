@@ -46,4 +46,9 @@ namespace haidov
     return os << "Diamond: { x : " << pos.x << ", y: " << pos.y << ", diagonal width: " << width
               << ", diagonal height: " << height << " }";
   }
+
+  Shape *Diamond::clone() const
+  {
+    return new Diamond(*this);
+  }
 }

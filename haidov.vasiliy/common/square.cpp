@@ -44,4 +44,9 @@ namespace haidov
   {
     return os << "Square: { x : " << pos_.x << ", y: " << pos_.y << ", width: " << width_ << " }";
   }
+
+  Shape *Square::clone() const
+  {
+    return new Square(*this);
+  }
 }

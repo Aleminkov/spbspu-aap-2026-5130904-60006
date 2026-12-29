@@ -17,6 +17,7 @@ namespace haidov
     void move(float shift_x, float shift_y) noexcept override;
     void scale(float coef) noexcept override;
     std::ostream &serialize(std::ostream &os) const noexcept override;
+    Shape *clone() const override;
   private:
     float width_;
     point_t pos_;
