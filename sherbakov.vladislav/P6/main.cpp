@@ -16,6 +16,7 @@ namespace sherbakov
   const double tri_bx = 4.0;
   const double tri_cy = 3.0;
   const double zero = 0.0;
+  const double err_code = 1.0;
 
   void print(const CompositeShape& c)
   {
@@ -59,7 +60,7 @@ int main()
   catch (const std::exception& e)
   {
     std::cerr << "Error: " << e.what() << "\n";
-    return 1;
+    return err_code;
   }
 
   std::cout << "before:\n";
@@ -71,12 +72,12 @@ int main()
   if (!(std::cin >> pivot.x >> pivot.y >> k))
   {
     std::cerr << "bad input\n";
-    return 1;
+    return err_code;
   }
   if (k <= 0)
   {
     std::cerr << "k must be positive\n";
-    return 1;
+    return err_code;
   }
 
   scaleAll(composite, pivot, k);
