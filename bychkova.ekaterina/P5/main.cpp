@@ -54,11 +54,12 @@ namespace {
 
   void printShapes(bychkova::Shape *const *shapes, std::size_t count)
   {
+    constexpr std::size_t index_offset = 1;
     float total_area = 0.0f;
 
     for (std::size_t i = 0; i < count; ++i) {
       const bychkova::Shape &shape = *shapes[i];
-      std::cout << "shape " << (i + 1) << ": area = " << shape.getArea() << ", ";
+      std::cout << "shape " << (i + index_offset) << ": area = " << shape.getArea() << ", ";
       printFrameRect(shape.getFrameRect());
       std::cout << "\n";
       total_area += shape.getArea();
@@ -92,6 +93,8 @@ namespace {
 
 int main()
 {
+  constexpr int error_exit_code = 1;
+
   constexpr bychkova::point_t rect1_pos{5.0f, -0.3f};
   constexpr float rect1_w = 10.0f;
   constexpr float rect1_h = 30.0f;
@@ -136,15 +139,15 @@ int main()
   std::cout << "enter point x, point y and scale coefficient: ";
   if (!(std::cin >> x >> y >> coefficient)) {
     std::cerr << "error: invalid input\n";
-    return 1;
+    return error_exit_code;
   }
   if (!std::isfinite(x) || !std::isfinite(y)) {
     std::cerr << "error: point coordinates must be finite\n";
-    return 1;
+    return error_exit_code;
   }
   if (!(coefficient > 0.0f) || !std::isfinite(coefficient)) {
     std::cerr << "error: scale coefficient must be positive and finite\n";
-    return 1;
+    return error_exit_code;
   }
 
   scaleAllRelativeTo(shapes, shapes_count, {x, y}, coefficient);
