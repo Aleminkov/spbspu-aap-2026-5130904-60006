@@ -1,7 +1,6 @@
 #include "./circle.hpp"
 
-namespace pershinov
-{
+namespace pershinov {
   Circle::Circle(double radius, point_t pos):
     radius_(radius),
     pos_(pos)
@@ -33,5 +32,10 @@ namespace pershinov
   void Circle::scale(double s) noexcept
   {
     radius_ *= s;
+  }
+
+  Shape *Circle::clone() const
+  {
+    return new Circle(*this);
   }
 }

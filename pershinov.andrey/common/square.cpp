@@ -1,7 +1,6 @@
 #include "./square.hpp"
 
-namespace pershinov
-{
+namespace pershinov {
   Square::Square(double side, point_t pos):
     rectangle_t{side, side, pos}
   {}
@@ -31,5 +30,9 @@ namespace pershinov
   {
     width *= s;
     height *= s;
+  }
+  Shape *Square::clone() const
+  {
+    return new Square(*this);
   }
 }

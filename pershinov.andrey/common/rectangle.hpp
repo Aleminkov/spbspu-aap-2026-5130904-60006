@@ -3,10 +3,8 @@
 
 #include "./shape.hpp"
 
-namespace pershinov
-{
-  class Rectangle: public Shape, rectangle_t
-  {
+namespace pershinov {
+  class Rectangle: public Shape, rectangle_t {
   public:
     Rectangle(double width, double height, point_t pos);
     double getArea() const noexcept override;
@@ -14,6 +12,7 @@ namespace pershinov
     void move(point_t a) noexcept override;
     void move(double x, double y) noexcept override;
     void scale(double s) noexcept override;
+    Shape *clone() const override;
   };
 }
 #endif
