@@ -9,6 +9,7 @@ namespace braterskaia
 {
   const std::size_t SHAPES_COUNT = 3;
   const double HALF = 0.5;
+  const int ERR_INPUT = 1;
 
   rectangle_t getTotalFrameRect(const Shape* const* shapes, std::size_t count)
   {
@@ -134,13 +135,13 @@ int main()
     {
       std::cerr << "Error: invalid input\n";
       clearShapes(shapes, SHAPES_COUNT);
-      return 1;
+      return ERR_INPUT;
     }
     if (k <= 0.0)
     {
       std::cerr << "Error: scale coefficient must be positive\n";
       clearShapes(shapes, SHAPES_COUNT);
-      return 1;
+      return ERR_INPUT;
     }
 
     scaleAll(shapes, SHAPES_COUNT, anchor, k);
@@ -152,13 +153,13 @@ int main()
   {
     std::cerr << "Error: memory allocation failed\n";
     clearShapes(shapes, SHAPES_COUNT);
-    return 1;
+    return ERR_INPUT;
   }
   catch (const std::exception& e)
   {
     std::cerr << "Exception: " << e.what() << '\n';
     clearShapes(shapes, SHAPES_COUNT);
-    return 1;
+    return ERR_INPUT;
   }
 
   clearShapes(shapes, SHAPES_COUNT);
