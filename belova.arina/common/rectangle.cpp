@@ -37,4 +37,8 @@ namespace belova {
     width_ *= coefficient;
     height_ *= coefficient;
   }
+  Shape *Rectangle::clone() const
+  {
+    return new Rectangle(*this);
+  }
 }

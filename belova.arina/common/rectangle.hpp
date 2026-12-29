@@ -9,6 +9,7 @@ namespace belova {
     Rectangle(double width, double height, const point_t &center);
     point_t getCenter() const;
     double getArea() const override;
+    Shape *clone() const override;
     rectangle_t getFrameRect() const override;
 
     void move(const point_t &point) override;
@@ -22,5 +23,4 @@ namespace belova {
     point_t center_;
   };
 }
-
 #endif

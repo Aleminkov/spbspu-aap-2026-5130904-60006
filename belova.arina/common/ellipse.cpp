@@ -11,6 +11,7 @@ namespace belova {
     radius_y_(radius_y),
     center_(center)
   {}
+
   point_t Ellipse::getCenter() const
   {
     return center_;
@@ -40,5 +41,9 @@ namespace belova {
   {
     radius_x_ *= coefficient;
     radius_y_ *= coefficient;
+  }
+  Shape *Ellipse::clone() const
+  {
+    return new Ellipse(*this);
   }
 }

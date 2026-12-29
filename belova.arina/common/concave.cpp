@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 namespace {
   constexpr double TWO = 2.0;
 }
@@ -59,11 +60,19 @@ namespace belova {
 
   void Concave::scale(double coefficient)
   {
+    if (coefficient <= 0.0) {
+      throw std::invalid_argument("Scale coefficient must be positive");
+    }
+
     const point_t center = points_[0];
 
     for (int i = 1; i < 4; ++i) {
       points_[i].x = center.x + (points_[i].x - center.x) * coefficient;
       points_[i].y = center.y + (points_[i].y - center.y) * coefficient;
     }
+  }
+  Shape *Concave::clone() const
+  {
+    return new Concave(*this);
   }
 }
