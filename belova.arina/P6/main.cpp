@@ -1,10 +1,10 @@
 #include "composite.hpp"
 
-#include "rectangle.hpp"
+#include "../common/rectangle.hpp"
 
-#include "ellipse.hpp"
+#include "../common/ellipse.hpp"
 
-#include "concave.hpp"
+#include "../common/concave.hpp"
 
 #include <cmath>
 #include <cstddef>
