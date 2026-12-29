@@ -1,4 +1,3 @@
-
 #include <cctype>
 #include <cstddef>
 #include <cstdlib>
@@ -7,6 +6,9 @@
 namespace usanov
 {
   constexpr std::size_t initial_capacity = 16;
+  constexpr std::size_t growth_factor = 2;
+  constexpr std::size_t reserved_chars = 2;
+  constexpr std::size_t terminator_size = 1;
 
   std::size_t removeSpaces(const char * src, char * dst)
   {
@@ -54,16 +56,16 @@ namespace usanov
     }
 
     length = 0;
-    char symbol = 0;
+    char symbol = '\0';
     bool got_input = false;
 
     while (std::cin.get(symbol) && symbol != '\n')
     {
       got_input = true;
 
-      if (length + 2 > capacity)
+      if (length + reserved_chars > capacity)
       {
-        const std::size_t new_capacity = capacity * 2;
+        const std::size_t new_capacity = capacity * growth_factor;
         char * const grown = static_cast< char * >(std::malloc(new_capacity));
         if (grown == nullptr)
         {
@@ -101,18 +103,18 @@ int main()
   if (!usanov::readLine(line, length))
   {
     std::cerr << "No input or not enough memory for input string\n";
-    return 1;
+    return EXIT_FAILURE;
   }
 
-  char * const spaces_removed = static_cast< char * >(std::malloc(length + 1));
-  char * const lowered = static_cast< char * >(std::malloc(length + 1));
+  char * const spaces_removed = static_cast< char * >(std::malloc(length + usanov::terminator_size));
+  char * const lowered = static_cast< char * >(std::malloc(length + usanov::terminator_size));
   if (spaces_removed == nullptr || lowered == nullptr)
   {
     std::free(line);
     std::free(spaces_removed);
     std::free(lowered);
     std::cerr << "Not enough memory for result\n";
-    return 1;
+    return EXIT_FAILURE;
   }
 
   usanov::removeSpaces(line, spaces_removed);
