@@ -9,9 +9,9 @@ namespace chizhova
   {
   public:
     Ring(const point_t& center, double outer_radius, double inner_radius);
-    std::unique_ptr< Shape > clone() const override
+    Shape* clone() const override
     {
-      return std::make_unique< Ring >(*this);
+      return new Ring(*this);
     }
     double getArea() const override;
     rectangle_t getFrameRect() const override;

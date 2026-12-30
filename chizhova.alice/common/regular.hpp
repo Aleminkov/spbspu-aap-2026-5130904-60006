@@ -9,9 +9,9 @@ namespace chizhova
   {
   public:
     Regular(const point_t& center, double vertex_count, double radius = 1.0);
-    std::unique_ptr< Shape > clone() const override
+    Shape* clone() const override
     {
-      return std::make_unique< Regular >(*this);
+      return new Regular(*this);
     }
     double getArea() const override;
     rectangle_t getFrameRect() const override;

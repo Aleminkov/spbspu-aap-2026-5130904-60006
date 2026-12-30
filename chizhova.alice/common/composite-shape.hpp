@@ -2,7 +2,6 @@
 #define COMPOSITE_SHAPE_HPP
 
 #include <cstddef>
-#include <memory>
 #include <utility>
 #include "shape.hpp"
 
@@ -17,8 +16,8 @@ namespace chizhova
     CompositeShape(const CompositeShape& other);
     CompositeShape(CompositeShape&& other) noexcept;
     CompositeShape& operator=(const CompositeShape& other);
-    CompositeShape& operator=(CompositeShape&& other) noexcept;
-    virtual ~CompositeShape() = default;
+    CompositeShape& operator=(CompositeShape&& other);
+    virtual ~CompositeShape();
 
     void preappend(const Shape& shape);
     void preappend(const CompositeShape& other);
@@ -80,27 +79,32 @@ namespace chizhova
 
     std::size_t size() const noexcept;
     bool empty() const noexcept;
-    std::unique_ptr< Shape*[] > getView();
-    std::unique_ptr< const Shape*[] > getView() const;
 
   private:
-    using ShapePtr = std::shared_ptr< Shape >;
+    struct Entry
+    {
+      Shape* shape;
+      std::size_t references;
+    };
 
-    std::unique_ptr< ShapePtr[] > shapes_;
+    Entry** shapes_ = nullptr;
     std::size_t size_ = 0;
 
     std::size_t lastIndex() const;
     void checkIndex(std::size_t index) const;
     CompositeShape share() const;
-    std::size_t insert(std::size_t index, const ShapePtr* incoming, std::size_t count, bool distinct);
-    static std::size_t find(const ShapePtr* shapes, std::size_t count, const Shape* shape);
-    void checkNestedShapes(const ShapePtr* incoming, std::size_t count) const;
+    std::size_t insert(std::size_t index, Entry* const incoming[], std::size_t count, bool distinct);
+    std::size_t insertCopy(std::size_t index, const Shape& shape, bool distinct);
+    static std::size_t find(Entry* const shapes[], std::size_t count, const Shape* shape);
+    void checkNestedShapes(Entry* const incoming[], std::size_t count) const;
+    static Entry* cloneEntry(const Shape& shape);
+    static void release(Entry* entry) noexcept;
   };
 
   class PolymorphicCompositeShape final: public Shape, public CompositeShape
   {
   public:
-    std::unique_ptr< Shape > clone() const override;
+    Shape* clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& position) override;

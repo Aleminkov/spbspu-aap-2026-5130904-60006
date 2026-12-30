@@ -2,7 +2,6 @@
 #define SHAPE_HPP
 
 #include <cmath>
-#include <memory>
 #include <stdexcept>
 #include "base-types.hpp"
 
@@ -12,7 +11,7 @@ namespace chizhova
   {
   public:
     virtual ~Shape() = default;
-    virtual std::unique_ptr< Shape > clone() const = 0;
+    virtual Shape* clone() const = 0;
     virtual double getArea() const = 0;
     virtual rectangle_t getFrameRect() const = 0;
     virtual void move(const point_t& position) = 0;

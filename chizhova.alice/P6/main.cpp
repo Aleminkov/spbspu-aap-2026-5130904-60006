@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <exception>
 #include <iostream>
 #include <stdexcept>
@@ -28,9 +29,10 @@ int main()
     outer.append(static_cast< const chizhova::Shape& >(inner));
     figures.append(static_cast< const chizhova::Shape& >(outer));
 
-    const auto shapes = figures.getView();
+    chizhova::Shape* const shapes[] = {&figures.first(), &figures.at(1), &figures.at(2), &figures.last()};
     const char* const names[] = {"Rectangle", "Regular", "Ring", "CompositeShape"};
-    chizhova::runScalingDemo(std::cin, std::cout, shapes.get(), names, figures.size());
+    constexpr std::size_t count = sizeof(shapes) / sizeof(shapes[0]);
+    chizhova::runScalingDemo(std::cin, std::cout, shapes, names, count);
   }
   catch (const std::invalid_argument& error)
   {

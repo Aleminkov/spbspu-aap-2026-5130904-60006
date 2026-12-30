@@ -2,32 +2,43 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
-#include <type_traits>
 #include <utility>
 #include "shape-utilities.hpp"
 
 chizhova::CompositeShape::CompositeShape(const CompositeShape& other):
-  shapes_(std::make_unique< ShapePtr[] >(other.size_)),
-  size_(other.size_)
+  shapes_(other.empty() ? nullptr : new Entry*[other.size_])
 {
-  for (std::size_t i = 0; i < size_; ++i)
+  try
   {
-    const std::size_t previous = find(other.shapes_.get(), i, other.shapes_[i].get());
-    if (previous == i)
+    while (size_ < other.size_)
     {
-      shapes_[i] = other.shapes_[i]->clone();
+      const Shape* const shape = other.shapes_[size_]->shape;
+      const std::size_t previous = find(other.shapes_, size_, shape);
+      if (previous == size_)
+      {
+        shapes_[size_] = cloneEntry(*shape);
+      }
+      else
+      {
+        Entry* const entry = shapes_[previous];
+        ++entry->references;
+        shapes_[size_] = entry;
+      }
+      ++size_;
     }
-    else
-    {
-      shapes_[i] = shapes_[previous];
-    }
+  }
+  catch (...)
+  {
+    clear();
+    throw;
   }
 }
 
 chizhova::CompositeShape::CompositeShape(CompositeShape&& other) noexcept:
-  shapes_(std::move(other.shapes_)),
+  shapes_(other.shapes_),
   size_(other.size_)
 {
+  other.shapes_ = nullptr;
   other.size_ = 0;
 }
 
@@ -41,32 +52,37 @@ chizhova::CompositeShape& chizhova::CompositeShape::operator=(const CompositeSha
   return *this;
 }
 
-chizhova::CompositeShape& chizhova::CompositeShape::operator=(CompositeShape&& other) noexcept
+chizhova::CompositeShape& chizhova::CompositeShape::operator=(CompositeShape&& other)
 {
   if (this != &other)
   {
-    auto moved = std::move(other.shapes_);
-    const std::size_t count = other.size_;
-    other.size_ = 0;
-    shapes_ = std::move(moved);
-    size_ = count;
+    checkNestedShapes(other.shapes_, other.size_);
+    CompositeShape moved(std::move(other));
+    std::swap(shapes_, moved.shapes_);
+    std::swap(size_, moved.size_);
   }
   return *this;
+}
+
+chizhova::CompositeShape::~CompositeShape()
+{
+  clear();
 }
 
 void chizhova::CompositeShape::remove(std::size_t index)
 {
   checkIndex(index);
+  Entry* const removed = shapes_[index];
   for (std::size_t i = index; i + 1 < size_; ++i)
   {
-    shapes_[i] = std::move(shapes_[i + 1]);
+    shapes_[i] = shapes_[i + 1];
   }
   --size_;
-  shapes_[size_].reset();
   if (empty())
   {
     clear();
   }
+  release(removed);
 }
 
 void chizhova::CompositeShape::dropFirst()
@@ -81,8 +97,15 @@ void chizhova::CompositeShape::dropLast()
 
 void chizhova::CompositeShape::clear() noexcept
 {
-  shapes_.reset();
+  Entry** const old_shapes = shapes_;
+  const std::size_t old_size = size_;
+  shapes_ = nullptr;
   size_ = 0;
+  for (std::size_t i = 0; i < old_size; ++i)
+  {
+    release(old_shapes[i]);
+  }
+  delete[] old_shapes;
 }
 
 chizhova::Shape& chizhova::CompositeShape::first()
@@ -108,13 +131,13 @@ const chizhova::Shape& chizhova::CompositeShape::last() const
 chizhova::Shape& chizhova::CompositeShape::at(std::size_t index)
 {
   checkIndex(index);
-  return *shapes_[index];
+  return *shapes_[index]->shape;
 }
 
 const chizhova::Shape& chizhova::CompositeShape::at(std::size_t index) const
 {
   checkIndex(index);
-  return *shapes_[index];
+  return *shapes_[index]->shape;
 }
 
 chizhova::Shape& chizhova::CompositeShape::get(std::size_t index)
@@ -175,31 +198,19 @@ namespace
     }
     return false;
   }
-
-  template< class Collection >
-  auto makeView(Collection& collection) -> std::unique_ptr< decltype (&collection.first())[] >
-  {
-    using Pointer = decltype(&collection.first());
-    auto shapes = std::make_unique< Pointer[] >(collection.size());
-    for (std::size_t i = 0; i < collection.size(); ++i)
-    {
-      shapes[i] = &collection.at(i);
-    }
-    return shapes;
-  }
 }
 
-std::size_t chizhova::CompositeShape::find(const ShapePtr* shapes, std::size_t count, const Shape* shape)
+std::size_t chizhova::CompositeShape::find(Entry* const shapes[], std::size_t count, const Shape* shape)
 {
   std::size_t index = 0;
-  while (index < count && shapes[index].get() != shape)
+  while (index < count && shapes[index]->shape != shape)
   {
     ++index;
   }
   return index;
 }
 
-void chizhova::CompositeShape::checkNestedShapes(const ShapePtr* incoming, std::size_t count) const
+void chizhova::CompositeShape::checkNestedShapes(Entry* const incoming[], std::size_t count) const
 {
   const auto* target = dynamic_cast< const Shape* >(this);
   if (target == nullptr)
@@ -208,7 +219,7 @@ void chizhova::CompositeShape::checkNestedShapes(const ShapePtr* incoming, std::
   }
   for (std::size_t i = 0; i < count; ++i)
   {
-    if (containsShape(*incoming[i], target))
+    if (containsShape(*incoming[i]->shape, target))
     {
       throw std::invalid_argument("A composite shape cannot contain itself.");
     }
@@ -223,7 +234,7 @@ chizhova::CompositeShape chizhova::CompositeShape::share() const
 }
 
 std::size_t chizhova::CompositeShape::insert(
-    std::size_t index, const ShapePtr* incoming, std::size_t count, bool distinct)
+    std::size_t index, Entry* const incoming[], std::size_t count, bool distinct)
 {
   if (index > size_)
   {
@@ -235,12 +246,12 @@ std::size_t chizhova::CompositeShape::insert(
   }
   checkNestedShapes(incoming, count);
   const std::size_t total = size_ + count;
-  auto result = std::make_unique< ShapePtr[] >(total);
+  Entry** const result = total == 0 ? nullptr : new Entry*[total];
   std::size_t kept = 0;
   std::size_t insertion = 0;
   for (std::size_t i = 0; i < size_; ++i)
   {
-    if (!distinct || find(result.get(), kept, shapes_[i].get()) == kept)
+    if (!distinct || find(result, kept, shapes_[i]->shape) == kept)
     {
       result[kept++] = shapes_[i];
       if (i < index)
@@ -252,29 +263,77 @@ std::size_t chizhova::CompositeShape::insert(
   const std::size_t existing = kept;
   for (std::size_t i = 0; i < count; ++i)
   {
-    if (!distinct || find(result.get(), kept, incoming[i].get()) == kept)
+    if (!distinct || find(result, kept, incoming[i]->shape) == kept)
     {
       result[kept++] = incoming[i];
     }
   }
   if (insertion != existing && existing != kept)
   {
-    std::rotate(result.get() + insertion, result.get() + existing, result.get() + kept);
+    std::rotate(result + insertion, result + existing, result + kept);
   }
-  shapes_ = std::move(result);
+  for (std::size_t i = 0; i < kept; ++i)
+  {
+    ++result[i]->references;
+  }
+  clear();
+  shapes_ = result;
   size_ = kept;
   return total - kept;
 }
 
+chizhova::CompositeShape::Entry* chizhova::CompositeShape::cloneEntry(const Shape& shape)
+{
+  Shape* const copy = shape.clone();
+  try
+  {
+    return new Entry{copy, 1};
+  }
+  catch (...)
+  {
+    delete copy;
+    throw;
+  }
+}
+
+void chizhova::CompositeShape::release(Entry* entry) noexcept
+{
+  if (--entry->references == 0)
+  {
+    delete entry->shape;
+    delete entry;
+  }
+}
+
+std::size_t chizhova::CompositeShape::insertCopy(std::size_t index, const Shape& shape, bool distinct)
+{
+  if (index > size_)
+  {
+    throw std::out_of_range("Invalid insertion index.");
+  }
+  Entry* const copy = cloneEntry(shape);
+  std::size_t removed = 0;
+  try
+  {
+    removed = insert(index, &copy, 1, distinct);
+  }
+  catch (...)
+  {
+    release(copy);
+    throw;
+  }
+  release(copy);
+  return removed;
+}
+
 void chizhova::CompositeShape::add(std::size_t index, const Shape& shape)
 {
-  const ShapePtr copy(shape.clone());
-  insert(index, &copy, 1, false);
+  insertCopy(index, shape, false);
 }
 
 void chizhova::CompositeShape::add(std::size_t index, const CompositeShape& other)
 {
-  insert(index, other.shapes_.get(), other.size_, false);
+  insert(index, other.shapes_, other.size_, false);
 }
 
 void chizhova::CompositeShape::add(std::size_t index, CompositeShape&& other)
@@ -316,14 +375,17 @@ chizhova::CompositeShape chizhova::CompositeShape::add(std::size_t index, Compos
 
 std::size_t chizhova::CompositeShape::mergeAt(std::size_t index, const Shape& shape)
 {
-  const std::size_t found = find(shapes_.get(), size_, &shape);
-  const ShapePtr pointer = found == size_ ? ShapePtr(shape.clone()) : shapes_[found];
-  return insert(index, &pointer, 1, true);
+  const std::size_t found = find(shapes_, size_, &shape);
+  if (found == size_)
+  {
+    return insertCopy(index, shape, true);
+  }
+  return insert(index, shapes_ + found, 1, true);
 }
 
 std::size_t chizhova::CompositeShape::mergeAt(std::size_t index, const CompositeShape& other)
 {
-  return insert(index, other.shapes_.get(), other.size_, true);
+  return insert(index, other.shapes_, other.size_, true);
 }
 
 std::size_t chizhova::CompositeShape::mergeAt(std::size_t index, CompositeShape&& other)
@@ -368,16 +430,6 @@ chizhova::CompositeShape::MergeResult chizhova::CompositeShape::merge() const
   CompositeShape result = share();
   const std::size_t removed = result.merge();
   return {std::move(result), removed};
-}
-
-std::unique_ptr< chizhova::Shape*[] > chizhova::CompositeShape::getView()
-{
-  return makeView(*this);
-}
-
-std::unique_ptr< const chizhova::Shape*[] > chizhova::CompositeShape::getView() const
-{
-  return makeView(*this);
 }
 
 void chizhova::CompositeShape::append(const Shape& shape)
@@ -522,12 +574,20 @@ namespace
     return count;
   }
 
+  chizhova::PolymorphicCompositeShape* asComposite(chizhova::Shape& shape)
+  {
+    return dynamic_cast< chizhova::PolymorphicCompositeShape* >(&shape);
+  }
+
+  const chizhova::PolymorphicCompositeShape* asComposite(const chizhova::Shape& shape)
+  {
+    return dynamic_cast< const chizhova::PolymorphicCompositeShape* >(&shape);
+  }
+
   template< class ShapeType >
   void collectLeaves(ShapeType& shape, ShapeType* leaves[], std::size_t& count)
   {
-    using Composite = typename std::conditional< std::is_const< ShapeType >::value,
-        const chizhova::PolymorphicCompositeShape, chizhova::PolymorphicCompositeShape >::type;
-    auto* composite = dynamic_cast< Composite* >(&shape);
+    auto* const composite = asComposite(shape);
     if (composite != nullptr)
     {
       for (std::size_t i = 0; i < composite->size(); ++i)
@@ -541,13 +601,22 @@ namespace
     }
   }
 
-  template< class ShapeType >
-  std::pair< std::unique_ptr< ShapeType*[] >, std::size_t > makeLeafView(ShapeType& shape)
+  template< class ShapeType, class Action >
+  void withLeaves(ShapeType& shape, Action action)
   {
-    auto leaves = std::make_unique< ShapeType*[] >(countLeaves(shape));
-    std::size_t count = 0;
-    collectLeaves(shape, leaves.get(), count);
-    return {std::move(leaves), count};
+    ShapeType** const leaves = new ShapeType*[countLeaves(shape)];
+    try
+    {
+      std::size_t count = 0;
+      collectLeaves(shape, leaves, count);
+      action(leaves, count);
+    }
+    catch (...)
+    {
+      delete[] leaves;
+      throw;
+    }
+    delete[] leaves;
   }
 
   void translateLeaves(chizhova::Shape* const leaves[], std::size_t count, double dx, double dy)
@@ -560,47 +629,65 @@ namespace
   }
 }
 
-std::unique_ptr< chizhova::Shape > chizhova::PolymorphicCompositeShape::clone() const
+chizhova::Shape* chizhova::PolymorphicCompositeShape::clone() const
 {
-  return std::make_unique< PolymorphicCompositeShape >(*this);
+  return new PolymorphicCompositeShape(*this);
 }
 
 double chizhova::PolymorphicCompositeShape::getArea() const
 {
-  const auto shapes = getView();
-  return getTotalArea(shapes.get(), size());
+  double total_area = 0.0;
+  for (std::size_t i = 0; i < size(); ++i)
+  {
+    total_area += at(i).getArea();
+  }
+  return detail::finiteResult(total_area);
 }
 
 chizhova::rectangle_t chizhova::PolymorphicCompositeShape::getFrameRect() const
 {
-  const auto leaves = makeLeafView(static_cast< const Shape& >(*this));
-  return getGroupFrame(leaves.first.get(), leaves.second);
+  rectangle_t frame{};
+  withLeaves(static_cast< const Shape& >(*this),
+      [&frame](const Shape* const leaves[], std::size_t count)
+      {
+        frame = getGroupFrame(leaves, count);
+      });
+  return frame;
 }
 
 void chizhova::PolymorphicCompositeShape::move(const point_t& position)
 {
   detail::validatePoint(position);
-  const auto leaves = makeLeafView(static_cast< Shape& >(*this));
-  if (leaves.second != 0)
-  {
-    const point_t center = getGroupFrame(leaves.first.get(), leaves.second).pos;
-    translateLeaves(leaves.first.get(), leaves.second, position.x - center.x, position.y - center.y);
-  }
+  withLeaves(static_cast< Shape& >(*this),
+      [&position](Shape* const leaves[], std::size_t count)
+      {
+        if (count != 0)
+        {
+          const point_t center = getGroupFrame(leaves, count).pos;
+          translateLeaves(leaves, count, position.x - center.x, position.y - center.y);
+        }
+      });
 }
 
 void chizhova::PolymorphicCompositeShape::move(double dx, double dy)
 {
-  const auto leaves = makeLeafView(static_cast< Shape& >(*this));
-  translateLeaves(leaves.first.get(), leaves.second, dx, dy);
+  withLeaves(static_cast< Shape& >(*this),
+      [dx, dy](Shape* const leaves[], std::size_t count)
+      {
+        translateLeaves(leaves, count, dx, dy);
+      });
 }
 
 void chizhova::PolymorphicCompositeShape::scale(double factor)
 {
   detail::validatePositive(factor, "The scale factor must be positive and finite.");
-  const auto leaves = makeLeafView(static_cast< Shape& >(*this));
-  if (leaves.second != 0)
-  {
-    const point_t center = getGroupFrame(leaves.first.get(), leaves.second).pos;
-    scaleShapes(leaves.first.get(), leaves.second, center, factor);
-  }
+  withLeaves(static_cast< Shape& >(*this),
+      [factor](Shape* const leaves[], std::size_t count)
+      {
+        if (count != 0)
+        {
+          const point_t center = getGroupFrame(leaves, count).pos;
+          scaleShapes(leaves, count, center, factor);
+        }
+      });
 }

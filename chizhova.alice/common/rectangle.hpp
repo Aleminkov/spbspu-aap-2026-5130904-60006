@@ -9,9 +9,9 @@ namespace chizhova
   {
   public:
     Rectangle(const point_t& center, double width, double height);
-    std::unique_ptr< Shape > clone() const override
+    Shape* clone() const override
     {
-      return std::make_unique< Rectangle >(*this);
+      return new Rectangle(*this);
     }
     double getArea() const override;
     rectangle_t getFrameRect() const override;
