@@ -1,8 +1,7 @@
-#include "shapes/regular.hpp"
+#include "regular.hpp"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
-#include "shape-common.hpp"
 
 chizhova::Regular::Regular(const point_t& center, double vertex_count, double radius):
   center_(center),
@@ -16,11 +15,6 @@ chizhova::Regular::Regular(const point_t& center, double vertex_count, double ra
   {
     throw std::invalid_argument("The polygon needs a whole number of vertices, at least three.");
   }
-}
-
-std::unique_ptr< chizhova::Shape > chizhova::Regular::clone() const
-{
-  return std::make_unique< Regular >(*this);
 }
 
 double chizhova::Regular::getArea() const

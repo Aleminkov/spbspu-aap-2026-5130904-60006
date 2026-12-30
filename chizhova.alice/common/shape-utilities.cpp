@@ -1,13 +1,11 @@
 #include "shape-utilities.hpp"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <iomanip>
 #include <istream>
 #include <ostream>
-#include <sstream>
 #include <stdexcept>
-#include <string>
-#include "shape-common.hpp"
 
 namespace
 {
@@ -57,54 +55,27 @@ namespace
 
   double readNumber(std::istream& input)
   {
-    std::string token;
-    if (!(input >> token))
+    input >> std::ws;
+    if (input.eof())
     {
       throw std::invalid_argument("Enter two coordinates and a positive scale factor.");
     }
-    std::istringstream number_input(token);
+
     double value = 0.0;
-    if (!(number_input >> value) || !number_input.eof())
+    if (!(input >> value))
     {
       throw std::invalid_argument("Invalid numeric input.");
     }
+    if (!input.eof())
+    {
+      const auto next = input.peek();
+      if (next != std::char_traits< char >::eof() && !std::isspace(next))
+      {
+        throw std::invalid_argument("Invalid numeric input.");
+      }
+    }
     return value;
   }
-}
-
-void chizhova::detail::validatePoint(const point_t& point)
-{
-  if (!std::isfinite(point.x) || !std::isfinite(point.y))
-  {
-    throw std::invalid_argument("Coordinates must be finite.");
-  }
-}
-
-void chizhova::detail::validatePositive(double value, const char* message)
-{
-  if (!std::isfinite(value) || value <= 0.0)
-  {
-    throw std::invalid_argument(message);
-  }
-}
-
-double chizhova::detail::finiteResult(double value)
-{
-  if (!std::isfinite(value))
-  {
-    throw std::overflow_error("The result is outside the double range.");
-  }
-  return value;
-}
-
-double chizhova::detail::scaledLength(double length, double factor)
-{
-  const double result = finiteResult(length * factor);
-  if (result == 0.0)
-  {
-    throw std::underflow_error("The scaled length rounds to zero.");
-  }
-  return result;
 }
 
 double chizhova::getTotalArea(const Shape* const shapes[], std::size_t count)
@@ -190,3 +161,19 @@ void chizhova::runScalingDemo(
   scaleShapes(shapes, count, pivot, factor);
   printSummary(output, "After scaling", shapes, names, count);
 }
+
+namespace
+{
+  constexpr chizhova::rectangle_t sample_rectangle = {4.0, 3.0, {2.0, 1.0}};
+  constexpr chizhova::point_t polygon_center = {-2.0, 3.0};
+  constexpr double polygon_vertices = 5.0;
+  constexpr chizhova::point_t ring_center = {3.0, -2.0};
+  constexpr double outer_radius = 3.0;
+  constexpr double inner_radius = 1.0;
+}
+
+chizhova::DemoShapes::DemoShapes():
+  rectangle(sample_rectangle.pos, sample_rectangle.width, sample_rectangle.height),
+  regular(polygon_center, polygon_vertices),
+  ring(ring_center, outer_radius, inner_radius)
+{}

@@ -9,6 +9,7 @@ namespace zakirov
   {
   public:
     Ellipse(point_t pos, double radius_x, double radius_y);
+    Shape* clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(point_t pos) override;

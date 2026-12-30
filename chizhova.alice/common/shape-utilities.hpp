@@ -3,10 +3,24 @@
 
 #include <cstddef>
 #include <iosfwd>
-#include "shape.hpp"
+#include "rectangle.hpp"
+#include "regular.hpp"
+#include "ring.hpp"
 
 namespace chizhova
 {
+  constexpr int success = 0;
+  constexpr int invalid_input = 1;
+  constexpr int execution_error = 2;
+
+  struct DemoShapes
+  {
+    DemoShapes();
+    Rectangle rectangle;
+    Regular regular;
+    Ring ring;
+  };
+
   double getTotalArea(const Shape* const shapes[], std::size_t count);
   rectangle_t getGroupFrame(const Shape* const shapes[], std::size_t count);
   void scaleShapes(Shape* const shapes[], std::size_t count, const point_t& pivot, double factor);

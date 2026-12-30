@@ -2,8 +2,9 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
-#include "polymorphic-composite-shape.hpp"
+#include "shape-utilities.hpp"
 
 chizhova::CompositeShape::CompositeShape(const CompositeShape& other):
   shapes_(std::make_unique< ShapePtr[] >(other.size_)),
@@ -497,4 +498,109 @@ std::size_t chizhova::CompositeShape::premerge(CompositeShape&& other)
 chizhova::CompositeShape::MergeResult chizhova::CompositeShape::premerge(CompositeShape&& other) const
 {
   return mergeAt(0, std::move(other));
+}
+
+namespace
+{
+  std::size_t countLeaves(const chizhova::Shape& shape)
+  {
+    const auto* composite = dynamic_cast< const chizhova::PolymorphicCompositeShape* >(&shape);
+    if (composite == nullptr)
+    {
+      return 1;
+    }
+    std::size_t count = 0;
+    for (std::size_t i = 0; i < composite->size(); ++i)
+    {
+      const std::size_t child_count = countLeaves(composite->at(i));
+      if (child_count > std::numeric_limits< std::size_t >::max() - count)
+      {
+        throw std::length_error("Too many nested shapes.");
+      }
+      count += child_count;
+    }
+    return count;
+  }
+
+  template< class ShapeType >
+  void collectLeaves(ShapeType& shape, ShapeType* leaves[], std::size_t& count)
+  {
+    using Composite = typename std::conditional< std::is_const< ShapeType >::value,
+        const chizhova::PolymorphicCompositeShape, chizhova::PolymorphicCompositeShape >::type;
+    auto* composite = dynamic_cast< Composite* >(&shape);
+    if (composite != nullptr)
+    {
+      for (std::size_t i = 0; i < composite->size(); ++i)
+      {
+        collectLeaves(composite->at(i), leaves, count);
+      }
+    }
+    else if (std::find(leaves, leaves + count, &shape) == leaves + count)
+    {
+      leaves[count++] = &shape;
+    }
+  }
+
+  template< class ShapeType >
+  std::pair< std::unique_ptr< ShapeType*[] >, std::size_t > makeLeafView(ShapeType& shape)
+  {
+    auto leaves = std::make_unique< ShapeType*[] >(countLeaves(shape));
+    std::size_t count = 0;
+    collectLeaves(shape, leaves.get(), count);
+    return {std::move(leaves), count};
+  }
+
+  void translateLeaves(chizhova::Shape* const leaves[], std::size_t count, double dx, double dy)
+  {
+    chizhova::detail::validatePoint({dx, dy});
+    for (std::size_t i = 0; i < count; ++i)
+    {
+      leaves[i]->move(dx, dy);
+    }
+  }
+}
+
+std::unique_ptr< chizhova::Shape > chizhova::PolymorphicCompositeShape::clone() const
+{
+  return std::make_unique< PolymorphicCompositeShape >(*this);
+}
+
+double chizhova::PolymorphicCompositeShape::getArea() const
+{
+  const auto shapes = getView();
+  return getTotalArea(shapes.get(), size());
+}
+
+chizhova::rectangle_t chizhova::PolymorphicCompositeShape::getFrameRect() const
+{
+  const auto leaves = makeLeafView(static_cast< const Shape& >(*this));
+  return getGroupFrame(leaves.first.get(), leaves.second);
+}
+
+void chizhova::PolymorphicCompositeShape::move(const point_t& position)
+{
+  detail::validatePoint(position);
+  const auto leaves = makeLeafView(static_cast< Shape& >(*this));
+  if (leaves.second != 0)
+  {
+    const point_t center = getGroupFrame(leaves.first.get(), leaves.second).pos;
+    translateLeaves(leaves.first.get(), leaves.second, position.x - center.x, position.y - center.y);
+  }
+}
+
+void chizhova::PolymorphicCompositeShape::move(double dx, double dy)
+{
+  const auto leaves = makeLeafView(static_cast< Shape& >(*this));
+  translateLeaves(leaves.first.get(), leaves.second, dx, dy);
+}
+
+void chizhova::PolymorphicCompositeShape::scale(double factor)
+{
+  detail::validatePositive(factor, "The scale factor must be positive and finite.");
+  const auto leaves = makeLeafView(static_cast< Shape& >(*this));
+  if (leaves.second != 0)
+  {
+    const point_t center = getGroupFrame(leaves.first.get(), leaves.second).pos;
+    scaleShapes(leaves.first.get(), leaves.second, center, factor);
+  }
 }

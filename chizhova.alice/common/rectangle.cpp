@@ -1,5 +1,4 @@
-#include "shapes/rectangle.hpp"
-#include "shape-common.hpp"
+#include "rectangle.hpp"
 
 chizhova::Rectangle::Rectangle(const point_t& center, double width, double height):
   frame_{width, height, center}
@@ -7,11 +6,6 @@ chizhova::Rectangle::Rectangle(const point_t& center, double width, double heigh
   detail::validatePoint(center);
   detail::validatePositive(width, "Rectangle width must be positive and finite.");
   detail::validatePositive(height, "Rectangle height must be positive and finite.");
-}
-
-std::unique_ptr< chizhova::Shape > chizhova::Rectangle::clone() const
-{
-  return std::make_unique< Rectangle >(*this);
 }
 
 double chizhova::Rectangle::getArea() const

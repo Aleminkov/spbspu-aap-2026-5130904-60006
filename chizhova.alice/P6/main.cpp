@@ -2,9 +2,7 @@
 #include <iostream>
 #include <stdexcept>
 #include "../common/composite-shape.hpp"
-#include "../common/polymorphic-composite-shape.hpp"
 #include "../common/shape-utilities.hpp"
-#include "../common/demo-shapes.hpp"
 
 int main()
 {
@@ -37,12 +35,12 @@ int main()
   catch (const std::invalid_argument& error)
   {
     std::cerr << error.what() << '\n';
-    return 1;
+    return chizhova::invalid_input;
   }
   catch (const std::exception& error)
   {
     std::cerr << error.what() << '\n';
-    return 2;
+    return chizhova::execution_error;
   }
-  return 0;
+  return chizhova::success;
 }

@@ -1,6 +1,5 @@
-#include "shapes/ring.hpp"
+#include "ring.hpp"
 #include <stdexcept>
-#include "shape-common.hpp"
 
 chizhova::Ring::Ring(const point_t& center, double outer_radius, double inner_radius):
   center_(center),
@@ -14,11 +13,6 @@ chizhova::Ring::Ring(const point_t& center, double outer_radius, double inner_ra
   {
     throw std::invalid_argument("The inner radius must be smaller than the outer radius.");
   }
-}
-
-std::unique_ptr< chizhova::Shape > chizhova::Ring::clone() const
-{
-  return std::make_unique< Ring >(*this);
 }
 
 double chizhova::Ring::getArea() const
