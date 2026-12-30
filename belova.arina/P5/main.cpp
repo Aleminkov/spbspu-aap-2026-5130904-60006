@@ -3,7 +3,6 @@
 #include "../common/rectangle.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <iomanip>
@@ -20,10 +19,10 @@ namespace {
   constexpr double FIFTEEN = 15.0;
   constexpr std::size_t SHAPE_COUNT = 6;
 
-  void scaleShapes(
-      const std::array< belova::Shape *, SHAPE_COUNT > &shapes, const belova::point_t &point, double coefficient)
+  void scaleShapes(belova::Shape *const shapes[], const belova::point_t &point, double coefficient)
   {
-    for (belova::Shape *shape : shapes) {
+    for (std::size_t i = 0; i < SHAPE_COUNT; ++i) {
+      belova::Shape *shape = shapes[i];
       belova::point_t center = {};
 
       if (auto *rectangle = dynamic_cast< belova::Rectangle * >(shape)) {
@@ -44,7 +43,7 @@ namespace {
               << ", " << rectangle.pos.y << ")\n";
   }
 
-  belova::rectangle_t getOverallFrameRect(const std::array< belova::Shape *, SHAPE_COUNT > &shapes)
+  belova::rectangle_t getOverallFrameRect(belova::Shape *const shapes[])
   {
     const belova::rectangle_t first = shapes[0]->getFrameRect();
 
@@ -65,7 +64,7 @@ namespace {
     return {max_x - min_x, max_y - min_y, {(min_x + max_x) / TWO, (min_y + max_y) / TWO}};
   }
 
-  void printShapes(const std::array< belova::Shape *, SHAPE_COUNT > &shapes)
+  void printShapes(belova::Shape *const shapes[])
   {
     double total_area = 0.0;
 
@@ -84,7 +83,6 @@ namespace {
     printRectangle(getOverallFrameRect(shapes));
   }
 }
-
 int main()
 {
   belova::Rectangle rectangle1(FOUR, TWO, {1.0, TWO});
@@ -96,8 +94,7 @@ int main()
   belova::Concave concave1({TWO, 1.0}, {0.0, 0.0}, {FOUR, 0.0}, {FOUR, FOUR});
   belova::Concave concave2({EIGHT, TWO}, {SIX, 1.0}, {TEN, 1.0}, {TEN, FIVE});
 
-  const std::array< belova::Shape *, SHAPE_COUNT > shapes
-      = {&rectangle1, &rectangle2, &ellipse1, &ellipse2, &concave1, &concave2};
+  belova::Shape *const shapes[SHAPE_COUNT] = {&rectangle1, &rectangle2, &ellipse1, &ellipse2, &concave1, &concave2};
 
   std::cout << std::fixed << std::setprecision(2);
 
