@@ -7,7 +7,7 @@ zakirov::Ellipse::Ellipse(point_t pos, double radius_x, double radius_y):
   radius_x_(radius_x),
   radius_y_(radius_y)
 {
-  if (!std::isfinite(radius_x) || !std::isfinite(radius_y) || radius_x <= 0.0 || radius_y <= 0.0)
+  if (!std::isfinite(radius_x) || !std::isfinite(radius_y) || (radius_x <= 0.0) || (radius_y <= 0.0))
   {
     throw std::invalid_argument("Неверные радиусы эллипса");
   }
@@ -15,6 +15,11 @@ zakirov::Ellipse::Ellipse(point_t pos, double radius_x, double radius_y):
   {
     throw std::invalid_argument("Неверные координаты центра эллипса");
   }
+}
+
+zakirov::Shape* zakirov::Ellipse::clone() const
+{
+  return new Ellipse(*this);
 }
 
 double zakirov::Ellipse::getArea() const
@@ -42,7 +47,7 @@ void zakirov::Ellipse::move(double dx, double dy)
 
 void zakirov::Ellipse::scale(double coefficient)
 {
-  if (!std::isfinite(coefficient) || coefficient <= 0.0)
+  if (!std::isfinite(coefficient) || (coefficient <= 0.0))
   {
     throw std::invalid_argument("Коэффициент должен быть положительным");
   }
