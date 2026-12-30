@@ -42,3 +42,8 @@ void semin::Rectangle::scale(double factor)
   width_ = width;
   height_ = height;
 }
+
+semin::Shape * semin::Rectangle::clone() const
+{
+  return new semin::Rectangle(*this);
+}
