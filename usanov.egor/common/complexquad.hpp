@@ -3,7 +3,7 @@
 
 #include "shape.hpp"
 
-class Complexquad : public Shape {
+class Complexquad: public Shape {
 public:
   Complexquad(point_t p1, point_t p2, point_t p3, point_t p4);
 

@@ -3,7 +3,7 @@
 
 #include "shape.hpp"
 
-class Regular : public Shape {
+class Regular: public Shape {
 public:
   Regular(point_t center, int vertex_count, double radius);
 

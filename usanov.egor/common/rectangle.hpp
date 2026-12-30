@@ -3,7 +3,7 @@
 
 #include "shape.hpp"
 
-class Rectangle : public Shape {
+class Rectangle: public Shape {
 public:
   Rectangle(point_t center, double width, double height);
   Rectangle(point_t bottom_left, point_t top_right);
