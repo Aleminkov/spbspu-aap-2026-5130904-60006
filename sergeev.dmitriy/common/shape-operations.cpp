@@ -55,27 +55,27 @@ void sergeev::printShapes(std::ostream &out, const Shape *const *shapes, size_t 
       throw std::overflow_error("Invalid shape dimensions or area");
     }
     total_area += area;
-  const double left = frame.pos.x - frame.width * half;
-  const double right = frame.pos.x + frame.width * half;
-  const double bottom = frame.pos.y - frame.height * half;
-  const double top = frame.pos.y + frame.height * half;
+    const double left = frame.pos.x - frame.width * half;
+    const double right = frame.pos.x + frame.width * half;
+    const double bottom = frame.pos.y - frame.height * half;
+    const double top = frame.pos.y + frame.height * half;
 
-  if (left < min_x)
-  {
-    min_x = left;
-  }
-  if (right > max_x)
-  {
-    max_x = right;
-  }
-  if (bottom < min_y)
-  {
-    min_y = bottom;
-  }
-  if (top > max_y)
-  {
-    max_y = top;
-  }
+    if (left < min_x)
+    {
+      min_x = left;
+    }
+    if (right > max_x)
+    {
+      max_x = right;
+    }
+    if (bottom < min_y)
+    {
+      min_y = bottom;
+    }
+    if (top > max_y)
+    {
+      max_y = top;
+    }
     out << "Shape " << i + 1 << " area: " << area << '\n';
     out << "Frame: ";
     printFrame(out, frame);
