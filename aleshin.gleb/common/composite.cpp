@@ -6,7 +6,7 @@ aleshin::Composite::Composite():
   size_(0)
 {}
 
-aleshin::Composite::Composite(const Composite & other):
+aleshin::Composite::Composite(const Composite &other):
   items_(nullptr),
   size_(0)
 {
@@ -15,7 +15,7 @@ aleshin::Composite::Composite(const Composite & other):
     return;
   }
 
-  Shape ** copied = new Shape *[other.size_];
+  Shape **const copied = new Shape *[other.size_];
   std::size_t copied_count = 0;
 
   try
@@ -40,7 +40,7 @@ aleshin::Composite::Composite(const Composite & other):
   size_ = other.size_;
 }
 
-aleshin::Composite::Composite(Composite && other) noexcept:
+aleshin::Composite::Composite(Composite &&other) noexcept:
   items_(other.items_),
   size_(other.size_)
 {
@@ -53,32 +53,32 @@ aleshin::Composite::~Composite()
   clear();
 }
 
-aleshin::Composite & aleshin::Composite::operator=(Composite other)
+aleshin::Composite &aleshin::Composite::operator=(Composite other)
 {
   swap(other);
   return *this;
 }
 
-void aleshin::Composite::swap(Composite & other) noexcept
+void aleshin::Composite::swap(Composite &other) noexcept
 {
-  Shape ** temp_items = items_;
+  Shape **const temp_items = items_;
   items_ = other.items_;
   other.items_ = temp_items;
 
-  std::size_t temp_size = size_;
+  const std::size_t temp_size = size_;
   size_ = other.size_;
   other.size_ = temp_size;
 }
 
-void aleshin::Composite::insert(const std::size_t index, const Shape & shape)
+void aleshin::Composite::insert(const std::size_t index, const Shape &shape)
 {
   if (index > size_)
   {
     throw std::out_of_range("composite insertion index is out of range");
   }
 
-  Shape * copied_shape = shape.clone();
-  Shape ** updated = nullptr;
+  Shape *const copied_shape = shape.clone();
+  Shape **updated = nullptr;
 
   try
   {
@@ -107,22 +107,22 @@ void aleshin::Composite::insert(const std::size_t index, const Shape & shape)
   ++size_;
 }
 
-void aleshin::Composite::append(const Shape & shape)
+void aleshin::Composite::append(const Shape &shape)
 {
   insert(size_, shape);
 }
 
-void aleshin::Composite::preappend(const Shape & shape)
+void aleshin::Composite::preappend(const Shape &shape)
 {
   insert(0, shape);
 }
 
-void aleshin::Composite::add(const std::size_t index, const Shape & shape)
+void aleshin::Composite::add(const std::size_t index, const Shape &shape)
 {
   insert(index, shape);
 }
 
-aleshin::Shape & aleshin::Composite::first()
+aleshin::Shape &aleshin::Composite::first()
 {
   if (empty())
   {
@@ -132,7 +132,7 @@ aleshin::Shape & aleshin::Composite::first()
   return *items_[0];
 }
 
-const aleshin::Shape & aleshin::Composite::first() const
+const aleshin::Shape &aleshin::Composite::first() const
 {
   if (empty())
   {
@@ -142,7 +142,7 @@ const aleshin::Shape & aleshin::Composite::first() const
   return *items_[0];
 }
 
-aleshin::Shape & aleshin::Composite::last()
+aleshin::Shape &aleshin::Composite::last()
 {
   if (empty())
   {
@@ -152,7 +152,7 @@ aleshin::Shape & aleshin::Composite::last()
   return *items_[size_ - 1];
 }
 
-const aleshin::Shape & aleshin::Composite::last() const
+const aleshin::Shape &aleshin::Composite::last() const
 {
   if (empty())
   {
@@ -162,7 +162,7 @@ const aleshin::Shape & aleshin::Composite::last() const
   return *items_[size_ - 1];
 }
 
-aleshin::Shape & aleshin::Composite::at(const std::size_t index)
+aleshin::Shape &aleshin::Composite::at(const std::size_t index)
 {
   if (index >= size_)
   {
@@ -172,7 +172,7 @@ aleshin::Shape & aleshin::Composite::at(const std::size_t index)
   return *items_[index];
 }
 
-const aleshin::Shape & aleshin::Composite::at(const std::size_t index) const
+const aleshin::Shape &aleshin::Composite::at(const std::size_t index) const
 {
   if (index >= size_)
   {
@@ -182,12 +182,12 @@ const aleshin::Shape & aleshin::Composite::at(const std::size_t index) const
   return *items_[index];
 }
 
-aleshin::Shape & aleshin::Composite::get(const std::size_t index)
+aleshin::Shape &aleshin::Composite::get(const std::size_t index)
 {
   return at(index);
 }
 
-const aleshin::Shape & aleshin::Composite::get(const std::size_t index) const
+const aleshin::Shape &aleshin::Composite::get(const std::size_t index) const
 {
   return at(index);
 }
@@ -199,8 +199,8 @@ void aleshin::Composite::remove(const std::size_t index)
     throw std::out_of_range("composite index is out of range");
   }
 
-  Shape * removed = items_[index];
-  Shape ** updated = nullptr;
+  Shape *const removed = items_[index];
+  Shape **updated = nullptr;
 
   if (size_ > 1)
   {
@@ -219,7 +219,6 @@ void aleshin::Composite::remove(const std::size_t index)
 
   delete removed;
   delete[] items_;
-
   items_ = updated;
   --size_;
 }

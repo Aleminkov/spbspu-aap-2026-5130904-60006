@@ -11,16 +11,17 @@
 
 namespace
 {
-  const int EXIT_CODE_OK = 0;
-  const int EXIT_CODE_ERROR = 1;
+  const int exitCodeOk = 0;
+  const int exitCodeError = 1;
+  const double half = 2.0;
 
-  void printFrame(std::ostream & out, const aleshin::rectangle_t & frame)
+  void printFrame(std::ostream &out, const aleshin::rectangle_t &frame)
   {
     out << "[center: (" << frame.pos.x << ", " << frame.pos.y << ")";
     out << ", width: " << frame.width << ", height: " << frame.height << "]";
   }
 
-  double getCompositeArea(const aleshin::Composite & shapes)
+  double getCompositeArea(const aleshin::Composite &shapes)
   {
     double total = 0.0;
 
@@ -32,7 +33,7 @@ namespace
     return total;
   }
 
-  aleshin::rectangle_t getCompositeFrameRect(const aleshin::Composite & shapes)
+  aleshin::rectangle_t getCompositeFrameRect(const aleshin::Composite &shapes)
   {
     if (shapes.empty())
     {
@@ -41,19 +42,18 @@ namespace
 
     const aleshin::rectangle_t first = shapes.first().getFrameRect();
 
-    double min_x = first.pos.x - first.width / 2.0;
-    double max_x = first.pos.x + first.width / 2.0;
-    double min_y = first.pos.y - first.height / 2.0;
-    double max_y = first.pos.y + first.height / 2.0;
+    double min_x = first.pos.x - first.width / half;
+    double max_x = first.pos.x + first.width / half;
+    double min_y = first.pos.y - first.height / half;
+    double max_y = first.pos.y + first.height / half;
 
     for (std::size_t i = 1; i < shapes.size(); ++i)
     {
       const aleshin::rectangle_t frame = shapes.get(i).getFrameRect();
-
-      const double left = frame.pos.x - frame.width / 2.0;
-      const double right = frame.pos.x + frame.width / 2.0;
-      const double bottom = frame.pos.y - frame.height / 2.0;
-      const double top = frame.pos.y + frame.height / 2.0;
+      const double left = frame.pos.x - frame.width / half;
+      const double right = frame.pos.x + frame.width / half;
+      const double bottom = frame.pos.y - frame.height / half;
+      const double top = frame.pos.y + frame.height / half;
 
       min_x = left < min_x ? left : min_x;
       max_x = right > max_x ? right : max_x;
@@ -61,19 +61,20 @@ namespace
       max_y = top > max_y ? top : max_y;
     }
 
-    return aleshin::rectangle_t{max_x - min_x, max_y - min_y,
-        aleshin::point_t{(min_x + max_x) / 2.0, (min_y + max_y) / 2.0}};
+    const double width = max_x - min_x;
+    const double height = max_y - min_y;
+    const aleshin::point_t center{(min_x + max_x) / half, (min_y + max_y) / half};
+
+    return aleshin::rectangle_t{width, height, center};
   }
 
-  void printInfo(std::ostream & out, const char * const title,
-      const aleshin::Composite & shapes)
+  void printInfo(std::ostream &out, const char *const title, const aleshin::Composite &shapes)
   {
     out << "=== " << title << " ===\n";
 
     for (std::size_t i = 0; i < shapes.size(); ++i)
     {
-      const aleshin::Shape & shape = shapes.get(i);
-
+      const aleshin::Shape &shape = shapes.get(i);
       out << "Shape " << i + 1 << ": area = " << shape.getArea() << ", frame = ";
       printFrame(out, shape.getFrameRect());
       out << "\n";
@@ -85,7 +86,7 @@ namespace
     out << "\n";
   }
 
-  void scaleAll(aleshin::Composite & shapes, const aleshin::point_t p, const double k)
+  void scaleAll(aleshin::Composite &shapes, const aleshin::point_t p, const double k)
   {
     if (k <= 0.0)
     {
@@ -105,40 +106,35 @@ int main()
 
   try
   {
-    const double RECTANGLE_WIDTH = 4.0;
-    const double RECTANGLE_HEIGHT = 2.0;
-    const double CORNERS_LEFT = -3.0;
-    const double CORNERS_BOTTOM = -1.0;
-    const double CORNERS_RIGHT = -1.0;
-    const double CORNERS_TOP = 3.0;
-    const double SQUARE_CENTER = 5.0;
-    const double SQUARE_SIDE = 2.0;
-    const double CIRCLE_CENTER = -4.0;
-    const double CIRCLE_RADIUS = 1.5;
-    const double SMALL_CIRCLE_X = 2.0;
-    const double SMALL_CIRCLE_Y = -3.0;
-    const double SMALL_CIRCLE_RADIUS = 1.0;
+    const double rectangleWidth = 4.0;
+    const double rectangleHeight = 2.0;
+    const double cornersLeft = -3.0;
+    const double cornersBottom = -1.0;
+    const double cornersRight = -1.0;
+    const double cornersTop = 3.0;
+    const double squareCenter = 5.0;
+    const double squareSide = 2.0;
+    const double circleCenter = -4.0;
+    const double circleRadius = 1.5;
+    const double smallCircleX = 2.0;
+    const double smallCircleY = -3.0;
+    const double smallCircleRadius = 1.0;
 
-    const Rectangle rectangle(point_t{0.0, 0.0}, RECTANGLE_WIDTH, RECTANGLE_HEIGHT);
-
-    const Rectangle rectangle_by_corners(
-        point_t{CORNERS_LEFT, CORNERS_BOTTOM},
-        point_t{CORNERS_RIGHT, CORNERS_TOP});
-
-    const Square square(point_t{SQUARE_CENTER, SQUARE_CENTER}, SQUARE_SIDE);
-
-    const Circle circle(point_t{CIRCLE_CENTER, CIRCLE_CENTER}, CIRCLE_RADIUS);
-
-    const Circle small_circle(
-        point_t{SMALL_CIRCLE_X, SMALL_CIRCLE_Y}, SMALL_CIRCLE_RADIUS);
+    const Rectangle rectangle(point_t{0.0, 0.0}, rectangleWidth, rectangleHeight);
+    const point_t leftBottom{cornersLeft, cornersBottom};
+    const point_t rightTop{cornersRight, cornersTop};
+    const Rectangle rectangleByCorners(leftBottom, rightTop);
+    const Square square(point_t{squareCenter, squareCenter}, squareSide);
+    const Circle circle(point_t{circleCenter, circleCenter}, circleRadius);
+    const point_t smallCircleCenter{smallCircleX, smallCircleY};
+    const Circle smallCircle(smallCircleCenter, smallCircleRadius);
 
     Composite shapes;
-
     shapes.append(rectangle);
-    shapes.append(rectangle_by_corners);
+    shapes.append(rectangleByCorners);
     shapes.append(square);
     shapes.append(circle);
-    shapes.append(small_circle);
+    shapes.append(smallCircle);
 
     printInfo(std::cout, "Before scaling", shapes);
 
@@ -150,18 +146,17 @@ int main()
     if (!(std::cin >> p.x >> p.y >> k))
     {
       std::cerr << "Error: invalid input\n";
-      return EXIT_CODE_ERROR;
+      return exitCodeError;
     }
 
     scaleAll(shapes, p, k);
-
     printInfo(std::cout, "After scaling", shapes);
   }
-  catch (const std::exception & error)
+  catch (const std::exception &error)
   {
     std::cerr << "Error: " << error.what() << "\n";
-    return EXIT_CODE_ERROR;
+    return exitCodeError;
   }
 
-  return EXIT_CODE_OK;
+  return exitCodeOk;
 }
