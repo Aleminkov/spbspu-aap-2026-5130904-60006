@@ -11,16 +11,19 @@ namespace usanov {
     rect_{width, height, center}
   {
     if (!(width > 0.0) || !(height > 0.0)) {
-      throw std::invalid_argument("Rectangle: ширина и высота должны быть положительными");
+      throw std::invalid_argument(
+          "Rectangle: ширина и высота должны быть положительными");
     }
   }
 
   Rectangle::Rectangle(point_t bottom_left, point_t top_right):
     rect_{top_right.x - bottom_left.x, top_right.y - bottom_left.y,
-        {(bottom_left.x + top_right.x) / HALF, (bottom_left.y + top_right.y) / HALF}}
+        {(bottom_left.x + top_right.x) / HALF,
+            (bottom_left.y + top_right.y) / HALF}}
   {
     if (!(rect_.width > 0.0) || !(rect_.height > 0.0)) {
-      throw std::invalid_argument("Rectangle: правый верхний угол должен быть правее и выше левого нижнего");
+      throw std::invalid_argument("Rectangle: правый верхний угол должен быть "
+                                  "правее и выше левого нижнего");
     }
   }
 
@@ -48,7 +51,8 @@ namespace usanov {
   void Rectangle::scale(double coefficient)
   {
     if (!(coefficient > 0.0)) {
-      throw std::invalid_argument("Rectangle::scale: коэффициент должен быть положительным");
+      throw std::invalid_argument(
+          "Rectangle::scale: коэффициент должен быть положительным");
     }
     rect_.width *= coefficient;
     rect_.height *= coefficient;
