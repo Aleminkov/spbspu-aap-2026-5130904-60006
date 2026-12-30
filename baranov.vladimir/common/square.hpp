@@ -9,6 +9,7 @@ namespace baranov
   {
   public:
     Square(const point_t& pos, double side);
+    Shape* clone() const override;
   };
 }
 

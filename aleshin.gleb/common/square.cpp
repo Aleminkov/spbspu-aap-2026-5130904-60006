@@ -11,6 +11,11 @@ aleshin::Square::Square(const point_t center, const double side):
   }
 }
 
+aleshin::Shape * aleshin::Square::clone() const
+{
+  return new Square(*this);
+}
+
 double aleshin::Square::getArea() const
 {
   return side_ * side_;

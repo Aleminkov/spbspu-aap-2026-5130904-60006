@@ -41,3 +41,8 @@ void zorin::Rectangle::scale(double k)
   width_ *= k;
   height_ *= k;
 }
+
+zorin::Shape * zorin::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}

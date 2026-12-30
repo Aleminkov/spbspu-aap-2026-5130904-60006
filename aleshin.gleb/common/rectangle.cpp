@@ -1,6 +1,11 @@
 #include "rectangle.hpp"
 #include <stdexcept>
 
+namespace
+{
+  const double half = 2.0;
+}
+
 aleshin::Rectangle::Rectangle(const point_t center, const double width, const double height):
   rect_{width, height, center}
 {
@@ -15,11 +20,22 @@ aleshin::Rectangle::Rectangle(const point_t left_bottom, const point_t right_top
 {
   const double width = right_top.x - left_bottom.x;
   const double height = right_top.y - left_bottom.y;
+
   if (width <= 0.0 || height <= 0.0)
   {
     throw std::invalid_argument("invalid rectangle corners");
   }
-  rect_ = rectangle_t{width, height, point_t{left_bottom.x + width / 2, left_bottom.y + height / 2}};
+
+  const double center_x = left_bottom.x + width / half;
+  const double center_y = left_bottom.y + height / half;
+  rect_.width = width;
+  rect_.height = height;
+  rect_.pos = point_t{center_x, center_y};
+}
+
+aleshin::Shape *aleshin::Rectangle::clone() const
+{
+  return new Rectangle(*this);
 }
 
 double aleshin::Rectangle::getArea() const
@@ -49,6 +65,7 @@ void aleshin::Rectangle::scale(const double k)
   {
     throw std::invalid_argument("scale coefficient must be positive");
   }
+
   rect_.width *= k;
   rect_.height *= k;
 }

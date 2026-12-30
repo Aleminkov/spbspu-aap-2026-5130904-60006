@@ -67,4 +67,9 @@ namespace baranov
     return {(vertices_[0].x + vertices_[1].x + vertices_[2].x) / vertex_count,
         (vertices_[0].y + vertices_[1].y + vertices_[2].y) / vertex_count};
   }
+
+  Shape* Triangle::clone() const
+  {
+    return new Triangle(*this);
+  }
 }

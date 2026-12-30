@@ -9,6 +9,7 @@ namespace aleshin
   {
   public:
     Square(point_t center, double side);
+    Shape * clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(point_t p) override;

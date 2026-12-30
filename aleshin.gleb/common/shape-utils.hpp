@@ -7,10 +7,10 @@
 
 namespace aleshin
 {
-  double getTotalArea(const Shape * const * shapes, size_t n);
-  rectangle_t getTotalFrameRect(const Shape * const * shapes, size_t n);
+  double getTotalArea(const Shape * const * shapes, std::size_t n);
+  rectangle_t getTotalFrameRect(const Shape * const * shapes, std::size_t n);
   void scaleAbout(Shape & shape, point_t p, double k);
-  void scaleAll(Shape * const * shapes, size_t n, point_t p, double k);
+  void scaleAll(Shape * const * shapes, std::size_t n, point_t p, double k);
 }
 
 #endif
