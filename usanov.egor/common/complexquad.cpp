@@ -5,6 +5,9 @@
 #include <stdexcept>
 
 namespace {
+constexpr double EPSILON = 1e-12;
+constexpr double HALF = 2.0;
+constexpr int VERTEX_COUNT = 4;
 
 point_t sub(point_t a, point_t b) { return {a.x - b.x, a.y - b.y}; }
 
@@ -15,7 +18,7 @@ bool segmentIntersection(point_t a, point_t b, point_t c, point_t d,
   const point_t ab = sub(b, a);
   const point_t cd = sub(d, c);
   const double denom = cross(ab, cd);
-  if (std::fabs(denom) < 1e-12) {
+  if (std::fabs(denom) < EPSILON) {
     return false;
   }
   const point_t ac = sub(c, a);
@@ -28,7 +31,7 @@ bool segmentIntersection(point_t a, point_t b, point_t c, point_t d,
   return true;
 }
 
-}
+} // namespace
 
 Complexquad::Complexquad(point_t p1, point_t p2, point_t p3, point_t p4)
     : vertices_{p1, p2, p3, p4}, center_{0.0, 0.0}, shift_(0) {
@@ -47,30 +50,34 @@ Complexquad::Complexquad(point_t p1, point_t p2, point_t p3, point_t p4)
   center_ = o;
 }
 
-point_t Complexquad::vertex(int i) const { return vertices_[(i + shift_) % 4]; }
+point_t Complexquad::vertex(int i) const {
+  return vertices_[(i + shift_) % VERTEX_COUNT];
+}
 
 double Complexquad::getArea() const {
   const double loop1 =
       std::fabs(cross(sub(vertex(1), center_), sub(vertex(2), center_)));
   const double loop2 =
       std::fabs(cross(sub(vertex(3), center_), sub(vertex(0), center_)));
-  return (loop1 + loop2) / 2.0;
+  return (loop1 + loop2) / HALF;
 }
 
 rectangle_t Complexquad::getFrameRect() const {
-  double minX = vertices_[0].x, maxX = minX;
-  double minY = vertices_[0].y, maxY = minY;
-  for (int i = 1; i < 4; ++i) {
-    minX = std::min(minX, vertices_[i].x);
-    maxX = std::max(maxX, vertices_[i].x);
-    minY = std::min(minY, vertices_[i].y);
-    maxY = std::max(maxY, vertices_[i].y);
+  double min_x = vertices_[0].x, max_x = min_x;
+  double min_y = vertices_[0].y, max_y = min_y;
+  for (int i = 1; i < VERTEX_COUNT; ++i) {
+    min_x = std::min(min_x, vertices_[i].x);
+    max_x = std::max(max_x, vertices_[i].x);
+    min_y = std::min(min_y, vertices_[i].y);
+    max_y = std::max(max_y, vertices_[i].y);
   }
-  return {maxX - minX, maxY - minY, {(minX + maxX) / 2.0, (minY + maxY) / 2.0}};
+  return {max_x - min_x,
+          max_y - min_y,
+          {(min_x + max_x) / HALF, (min_y + max_y) / HALF}};
 }
 
-void Complexquad::move(point_t newCenter) {
-  move(newCenter.x - center_.x, newCenter.y - center_.y);
+void Complexquad::move(point_t new_center) {
+  move(new_center.x - center_.x, new_center.y - center_.y);
 }
 
 void Complexquad::move(double dx, double dy) {
