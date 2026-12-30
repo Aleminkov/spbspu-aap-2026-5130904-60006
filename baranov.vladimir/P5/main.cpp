@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdlib>
 #include <exception>
 #include <iomanip>
 #include <iostream>
@@ -33,7 +34,7 @@ int main()
     if (!(std::cin >> pivot.x >> pivot.y >> factor))
     {
       std::cerr << "Invalid scaling input\n";
-      return 1;
+      return EXIT_FAILURE;
     }
     baranov::scaleShapes(shapes, count, pivot, factor);
     std::cout << "After scaling\n";
@@ -42,7 +43,7 @@ int main()
   catch (const std::exception& error)
   {
     std::cerr << error.what() << '\n';
-    return 1;
+    return EXIT_FAILURE;
   }
-  return 0;
+  return EXIT_SUCCESS;
 }
