@@ -48,3 +48,8 @@ void zorin::Rubber::scale(double k)
   r_ *= k;
   s_ *= k;
 }
+
+zorin::Shape * zorin::Rubber::clone() const
+{
+  return new Rubber(*this);
+}

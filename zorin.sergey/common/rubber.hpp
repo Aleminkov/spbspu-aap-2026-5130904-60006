@@ -7,6 +7,7 @@ namespace zorin {
   class Rubber: public Shape {
   public:
     Rubber(const point_t & outer, double r, const point_t & inner, double s);
+    Shape * clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t & p) override;
