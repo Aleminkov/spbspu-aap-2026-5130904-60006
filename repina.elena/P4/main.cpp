@@ -64,7 +64,8 @@ namespace repina {
     }
     res[len_res] = '\0';
   }
-  char* readString(std::size_t& size) {
+  char* readString(std::size_t& size)
+  {
     char* str2 = static_cast< char* >(std::malloc(size));
     if (str2 == nullptr) {
       std::cerr << "Memory allocation error\n";
@@ -120,7 +121,7 @@ int main()
   const std::size_t size_1 = repina::getLength(str1) + 1;
 
   std::size_t size = 10;
-  char* str2 = repina::readString(size);
+  char* const str2 = repina::readString(size);
 
   if (str2 == nullptr) {
     return repina::inputerror;
@@ -156,5 +157,6 @@ int main()
   std::free(res);
   return 0;
 }
+
 
 
