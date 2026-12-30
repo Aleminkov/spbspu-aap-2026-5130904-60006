@@ -1,5 +1,4 @@
 #include "shapes/rectangle.hpp"
-#include "shape-common.hpp"
 
 chizhova::Rectangle::Rectangle(const point_t& center, double width, double height):
   frame_{width, height, center}
