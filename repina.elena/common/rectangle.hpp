@@ -2,10 +2,9 @@
 #define RECTANGLE_HPP
 
 #include "shape.hpp"
+
 namespace repina {
-    class Rectangle : public Shape {
-    private:
-        rectangle_t rect;
+    class Rectangle: public Shape {
     public:
         Rectangle(double width, double height, point_t pos);
         double getArea() const override;
@@ -14,6 +13,8 @@ namespace repina {
         void move(double dx, double dy) override;
         void scale(double k) override;
 
+    private:
+        rectangle_t rect_;
     };
 }
 

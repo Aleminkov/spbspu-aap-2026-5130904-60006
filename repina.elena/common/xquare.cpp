@@ -1,37 +1,44 @@
 #include "xquare.hpp"
-#include <stdexcept>
 #include <cmath>
+#include <stdexcept>
 
-namespace repina {
-    Xquare::Xquare(double lenth, point_t pos)
-        : lenth{lenth},
-      pos{pos}
-    {
-        if (lenth <= 0) {
-            throw std::invalid_argument("length must positive");
-        }
+repina::Xquare::Xquare(double length, point_t pos):
+  length_{length},
+  pos_{pos}
+{
+    if (length_ <= 0) {
+        throw std::invalid_argument("length must be positive");
     }
-    double Xquare::getArea() const {
-        return lenth * lenth;
-    }
-    rectangle_t Xquare::getFrameRect() const {
-        double dig = std::sqrt((lenth * lenth) * 2);
-        rectangle_t rect{dig, dig, pos};
-        return rect;
-    }
-    void Xquare::move(point_t end) {
-        pos.x = end.x;
-        pos.y = end.y;
-    }
-    void Xquare::move(double dx, double dy) {
-        pos.x += dx;
-        pos.y += dy;
-    }
+}
 
-    void Xquare::scale(double k) {
-        if (k <= 0) {
-            throw std::invalid_argument("k must positive");
-        }
-        lenth *= k;
+double repina::Xquare::getArea() const
+{
+    return length_ * length_;
+}
+
+repina::rectangle_t repina::Xquare::getFrameRect() const
+{
+    constexpr double diagonal_factor = 2.0;
+    const double diagonal = std::sqrt(length_ * length_ * diagonal_factor);
+    return {diagonal, diagonal, pos_};
+}
+
+void repina::Xquare::move(point_t end)
+{
+    pos_.x = end.x;
+    pos_.y = end.y;
+}
+
+void repina::Xquare::move(double dx, double dy)
+{
+    pos_.x += dx;
+    pos_.y += dy;
+}
+
+void repina::Xquare::scale(double k)
+{
+    if (k <= 0) {
+        throw std::invalid_argument("k must be positive");
     }
+    length_ *= k;
 }
