@@ -55,4 +55,9 @@ namespace sergeev
     frame_.height *= factor;
     frame_.width *= factor;
   }
+
+  sergeev::Shape *sergeev::Rectangle::clone() const
+  {
+    return new Rectangle(*this);
+  }
 }
