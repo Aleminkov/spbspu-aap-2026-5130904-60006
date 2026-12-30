@@ -8,9 +8,9 @@
 #include <stdexcept>
 #include <string>
 #include "../common/shape.hpp"
-#include "../common/shapes/rectangle.hpp"
-#include "../common/shapes/regular.hpp"
-#include "../common/shapes/ring.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/regular.hpp"
+#include "../common/ring.hpp"
 
 namespace chizhova
 {

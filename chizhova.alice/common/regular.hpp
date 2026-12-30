@@ -1,14 +1,14 @@
-#ifndef RECTANGLE_HPP
-#define RECTANGLE_HPP
+#ifndef REGULAR_HPP
+#define REGULAR_HPP
 
-#include "../shape.hpp"
+#include "shape.hpp"
 
 namespace chizhova
 {
-  class Rectangle: public Shape
+  class Regular: public Shape
   {
   public:
-    Rectangle(const point_t& center, double width, double height);
+    Regular(const point_t& center, double vertex_count, double radius = 1.0);
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& position) override;
@@ -16,7 +16,9 @@ namespace chizhova
     void scale(double factor) override;
 
   private:
-    rectangle_t frame_;
+    point_t center_;
+    double vertex_count_;
+    double radius_;
   };
 }
 

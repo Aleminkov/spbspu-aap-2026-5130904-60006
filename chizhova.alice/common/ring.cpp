@@ -1,4 +1,4 @@
-#include "shapes/ring.hpp"
+#include "ring.hpp"
 #include <stdexcept>
 
 chizhova::Ring::Ring(const point_t& center, double outer_radius, double inner_radius):

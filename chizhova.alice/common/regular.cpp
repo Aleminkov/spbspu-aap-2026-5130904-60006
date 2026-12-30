@@ -1,4 +1,4 @@
-#include "shapes/regular.hpp"
+#include "regular.hpp"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
