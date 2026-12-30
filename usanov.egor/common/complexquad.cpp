@@ -19,8 +19,7 @@ namespace usanov {
       return a.x * b.y - a.y * b.x;
     }
 
-    bool segmentIntersection(
-        point_t a, point_t b, point_t c, point_t d, point_t & out)
+    bool segmentIntersection(point_t a, point_t b, point_t c, point_t d, point_t & out)
     {
       const point_t ab = sub(b, a);
       const point_t cd = sub(d, c);
@@ -45,11 +44,9 @@ namespace usanov {
     shift_(0)
   {
     point_t o{0.0, 0.0};
-    if (segmentIntersection(
-            vertices_[0], vertices_[1], vertices_[2], vertices_[3], o)) {
+    if (segmentIntersection(vertices_[0], vertices_[1], vertices_[2], vertices_[3], o)) {
       shift_ = 0;
-    } else if (segmentIntersection(
-                   vertices_[1], vertices_[2], vertices_[3], vertices_[0], o)) {
+    } else if (segmentIntersection(vertices_[1], vertices_[2], vertices_[3], vertices_[0], o)) {
       shift_ = 1;
     } else {
       throw std::invalid_argument("Complexquad: вершины должны задавать "
@@ -65,10 +62,8 @@ namespace usanov {
 
   double Complexquad::getArea() const
   {
-    const double loop1
-        = std::fabs(cross(sub(vertex(1), center_), sub(vertex(2), center_)));
-    const double loop2
-        = std::fabs(cross(sub(vertex(3), center_), sub(vertex(0), center_)));
+    const double loop1 = std::fabs(cross(sub(vertex(1), center_), sub(vertex(2), center_)));
+    const double loop2 = std::fabs(cross(sub(vertex(3), center_), sub(vertex(0), center_)));
     return (loop1 + loop2) / HALF;
   }
 
@@ -82,8 +77,7 @@ namespace usanov {
       min_y = std::min(min_y, vertices_[i].y);
       max_y = std::max(max_y, vertices_[i].y);
     }
-    return {max_x - min_x, max_y - min_y,
-        {(min_x + max_x) / HALF, (min_y + max_y) / HALF}};
+    return {max_x - min_x, max_y - min_y, {(min_x + max_x) / HALF, (min_y + max_y) / HALF}};
   }
 
   void Complexquad::move(point_t new_center)
@@ -104,8 +98,7 @@ namespace usanov {
   void Complexquad::scale(double coefficient)
   {
     if (!(coefficient > 0.0)) {
-      throw std::invalid_argument(
-          "Complexquad::scale: коэффициент должен быть положительным");
+      throw std::invalid_argument("Complexquad::scale: коэффициент должен быть положительным");
     }
     for (point_t & v : vertices_) {
       v.x = center_.x + coefficient * (v.x - center_.x);

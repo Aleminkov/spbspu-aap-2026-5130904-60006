@@ -39,20 +39,17 @@ namespace {
     throw std::logic_error("centerOf: неизвестный тип фигуры");
   }
 
-  void scaleAll(usanov::Shape *const shapes[], std::size_t count,
-      usanov::point_t center, double k)
+  void scaleAll(usanov::Shape *const shapes[], std::size_t count, usanov::point_t center, double k)
   {
     for (std::size_t i = 0; i < count; ++i) {
       const usanov::point_t c = centerOf(*shapes[i]);
       shapes[i]->scale(k);
-      const usanov::point_t target{
-          center.x + k * (c.x - center.x), center.y + k * (c.y - center.y)};
+      const usanov::point_t target{center.x + k * (c.x - center.x), center.y + k * (c.y - center.y)};
       shapes[i]->move(target);
     }
   }
 
-  void printShapes(const char *title, const char *const names[],
-      usanov::Shape *const shapes[], std::size_t count)
+  void printShapes(const char *title, const char *const names[], usanov::Shape *const shapes[], std::size_t count)
   {
     std::cout << "--- " << title << " ---\n";
     double total_area = 0.0;
@@ -78,13 +75,12 @@ namespace {
       }
       std::cout << names[i] << "\n";
       std::cout << "  area: " << area << "\n";
-      std::cout << "  frame: (" << frame.pos.x << ", " << frame.pos.y << ") "
-                << frame.width << " x " << frame.height << "\n";
+      std::cout << "  frame: (" << frame.pos.x << ", " << frame.pos.y << ") " << frame.width << " x " << frame.height
+                << "\n";
     }
     std::cout << "total area: " << total_area << "\n";
-    std::cout << "total frame: (" << (min_x + max_x) / HALF << ", "
-              << (min_y + max_y) / HALF << ") " << max_x - min_x << " x "
-              << max_y - min_y << "\n\n";
+    std::cout << "total frame: (" << (min_x + max_x) / HALF << ", " << (min_y + max_y) / HALF << ") " << max_x - min_x
+              << " x " << max_y - min_y << "\n\n";
   }
 }
 
@@ -93,17 +89,14 @@ int main()
   std::cout << std::fixed << std::setprecision(OUTPUT_PRECISION);
   try {
     usanov::Rectangle rect1(usanov::point_t{0.0, 0.0}, RECT_WIDTH, RECT_HEIGHT);
-    usanov::Rectangle rect2(usanov::point_t{-RECT_COORD, -RECT_COORD},
-        usanov::point_t{RECT2_TOP_RIGHT_X, RECT2_TOP_RIGHT_Y});
-    usanov::Complexquad quad(usanov::point_t{0.0, 0.0},
-        usanov::point_t{QUAD_COORD, QUAD_COORD},
+    usanov::Rectangle rect2(
+        usanov::point_t{-RECT_COORD, -RECT_COORD}, usanov::point_t{RECT2_TOP_RIGHT_X, RECT2_TOP_RIGHT_Y});
+    usanov::Complexquad quad(usanov::point_t{0.0, 0.0}, usanov::point_t{QUAD_COORD, QUAD_COORD},
         usanov::point_t{QUAD_COORD, 0.0}, usanov::point_t{0.0, QUAD_COORD});
-    usanov::Regular polygon(usanov::point_t{POLYGON_CENTER, POLYGON_CENTER},
-        POLYGON_VERTICES, POLYGON_RADIUS);
+    usanov::Regular polygon(usanov::point_t{POLYGON_CENTER, POLYGON_CENTER}, POLYGON_VERTICES, POLYGON_RADIUS);
 
     usanov::Shape *shapes[] = {&rect1, &rect2, &quad, &polygon};
-    const char *names[]
-        = {"Rectangle 1", "Rectangle 2", "Complexquad", "Regular"};
+    const char *names[] = {"Rectangle 1", "Rectangle 2", "Complexquad", "Regular"};
     const std::size_t count = sizeof(shapes) / sizeof(shapes[0]);
 
     printShapes("Before", names, shapes, count);
@@ -111,8 +104,7 @@ int main()
     std::cout << "Введите координаты точки масштабирования x y: ";
     double px = 0.0, py = 0.0;
     if (!(std::cin >> px >> py) || !std::isfinite(px) || !std::isfinite(py)) {
-      std::cerr
-          << "Ошибка: координаты точки должны быть действительными числами\n";
+      std::cerr << "Ошибка: координаты точки должны быть действительными числами\n";
       return EXIT_FAILURE;
     }
 
