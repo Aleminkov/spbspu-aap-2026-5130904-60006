@@ -5,7 +5,7 @@
 zakirov::Rectangle::Rectangle(double width, double height, point_t pos):
   rect_{width, height, pos}
 {
-  if (!std::isfinite(width) || !std::isfinite(height) || width <= 0.0 || height <= 0.0)
+  if (!std::isfinite(width) || !std::isfinite(height) || (width <= 0.0) || (height <= 0.0))
   {
     throw std::invalid_argument("Неверные размеры прямоугольника");
   }
@@ -13,6 +13,11 @@ zakirov::Rectangle::Rectangle(double width, double height, point_t pos):
   {
     throw std::invalid_argument("Неверные координаты центра прямоугольника");
   }
+}
+
+zakirov::Shape* zakirov::Rectangle::clone() const
+{
+  return new Rectangle(*this);
 }
 
 double zakirov::Rectangle::getArea() const
@@ -38,7 +43,7 @@ void zakirov::Rectangle::move(double dx, double dy)
 
 void zakirov::Rectangle::scale(double coefficient)
 {
-  if (!std::isfinite(coefficient) || coefficient <= 0.0)
+  if (!std::isfinite(coefficient) || (coefficient <= 0.0))
   {
     throw std::invalid_argument("Коэффициент должен быть положительным");
   }
