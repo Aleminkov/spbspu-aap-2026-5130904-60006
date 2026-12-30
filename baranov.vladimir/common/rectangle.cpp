@@ -1,6 +1,5 @@
 #include "rectangle.hpp"
 #include "shape-utilities.hpp"
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 

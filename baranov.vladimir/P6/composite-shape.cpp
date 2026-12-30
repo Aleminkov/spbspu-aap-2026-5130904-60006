@@ -204,4 +204,3 @@ namespace baranov
     return size_ == 0;
   }
 }
-

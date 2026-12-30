@@ -1,10 +1,12 @@
+#include <cstddef>
+#include <cstdlib>
 #include <exception>
 #include <iomanip>
 #include <iostream>
 #include "../common/rectangle.hpp"
+#include "../common/shape-utilities.hpp"
 #include "../common/square.hpp"
 #include "../common/triangle.hpp"
-#include "../common/shape-utilities.hpp"
 
 int main()
 {
@@ -32,7 +34,7 @@ int main()
     if (!(std::cin >> pivot.x >> pivot.y >> factor))
     {
       std::cerr << "Invalid scaling input\n";
-      return 1;
+      return EXIT_FAILURE;
     }
     baranov::scaleShapes(shapes, count, pivot, factor);
     std::cout << "After scaling\n";
@@ -41,8 +43,7 @@ int main()
   catch (const std::exception& error)
   {
     std::cerr << error.what() << '\n';
-    return 1;
+    return EXIT_FAILURE;
   }
-  return 0;
+  return EXIT_SUCCESS;
 }
-

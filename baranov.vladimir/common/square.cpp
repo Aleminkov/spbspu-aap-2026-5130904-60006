@@ -1,8 +1,4 @@
 #include "square.hpp"
-#include "shape-utilities.hpp"
-#include <algorithm>
-#include <cmath>
-#include <stdexcept>
 
 namespace baranov
 {
