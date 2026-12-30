@@ -7,6 +7,7 @@
 
 namespace braterskaia
 {
+  const int ERR_INPUT = 1;
   void scaleAll(CompositeShape& composite, const point_t& anchor, double k)
   {
     if (k <= 0.0)
@@ -123,12 +124,12 @@ int main()
     if (!(std::cin >> anchor.x >> anchor.y >> k))
     {
       std::cerr << "Error: invalid input\n";
-      return 1;
+      return ERR_INPUT;
     }
     if (k <= 0.0)
     {
       std::cerr << "Error: scale coefficient must be positive\n";
-      return 1;
+      return ERR_INPUT;
     }
 
     scaleAll(composite, anchor, k);
@@ -139,7 +140,7 @@ int main()
   catch (const std::exception& e)
   {
     std::cerr << "Exception: " << e.what() << '\n';
-    return 1;
+    return ERR_INPUT;
   }
   return 0;
 }
