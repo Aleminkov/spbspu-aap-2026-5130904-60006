@@ -9,6 +9,7 @@ namespace zakirov
   {
   public:
     Rectangle(double width, double height, point_t pos);
+    Shape* clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(point_t pos) override;
