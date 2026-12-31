@@ -25,7 +25,7 @@ namespace repina {
 repina::Concave::Concave(point_t cord1, point_t cord2, point_t cord3, point_t cord4):
   arr_{cord1, cord2, cord3, cord4}
 {
-  constexpr std::size_t majority_turns = vertex_count_ - 1;
+  constexpr std::size_t majority_turns = vertex_count - 1;
   constexpr std::size_t minority_turns = 1;
 
   const double turn1 = cross(arr_[0], arr_[1], arr_[2]);
@@ -65,8 +65,8 @@ double repina::Concave::getArea() const
   constexpr double area_divisor = 2.0;
   double sum = 0.0;
 
-  for (std::size_t i = 0; i < vertex_count_; i++) {
-    const std::size_t next = (i + 1) % vertex_count_;
+  for (std::size_t i = 0; i < vertex_count; i++) {
+    const std::size_t next = (i + 1) % vertex_count;
     sum += arr_[i].x * arr_[next].y - arr_[i].y * arr_[next].x;
   }
 
@@ -82,7 +82,7 @@ repina::rectangle_t repina::Concave::getFrameRect() const
   double min_y = arr_[0].y;
   double max_y = arr_[0].y;
 
-  for (std::size_t i = 1; i < vertex_count_; i++) {
+  for (std::size_t i = 1; i < vertex_count; i++) {
     if (arr_[i].x < min_x) {
       min_x = arr_[i].x;
     }
@@ -106,7 +106,7 @@ repina::rectangle_t repina::Concave::getFrameRect() const
 
 void repina::Concave::move(double dx, double dy)
 {
-  for (std::size_t i = 0; i < vertex_count_; i++) {
+  for (std::size_t i = 0; i < vertex_count; i++) {
     arr_[i].x += dx;
     arr_[i].y += dy;
   }
@@ -126,7 +126,7 @@ void repina::Concave::scale(double k)
   }
 
   const point_t cord_centre = arr_[center_index_];
-  for (std::size_t i = 0; i < vertex_count_; i++) {
+  for (std::size_t i = 0; i < vertex_count; i++) {
     arr_[i].x = cord_centre.x + (arr_[i].x - cord_centre.x) * k;
     arr_[i].y = cord_centre.y + (arr_[i].y - cord_centre.y) * k;
   }
