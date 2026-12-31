@@ -9,6 +9,10 @@ namespace chizhova
   {
   public:
     Ring(const point_t& center, double outer_radius, double inner_radius);
+    Shape* clone() const override
+    {
+      return new Ring(*this);
+    }
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& position) override;

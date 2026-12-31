@@ -9,6 +9,10 @@ namespace chizhova
   {
   public:
     Rectangle(const point_t& center, double width, double height);
+    Shape* clone() const override
+    {
+      return new Rectangle(*this);
+    }
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& position) override;

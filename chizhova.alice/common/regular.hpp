@@ -9,6 +9,10 @@ namespace chizhova
   {
   public:
     Regular(const point_t& center, double vertex_count, double radius = 1.0);
+    Shape* clone() const override
+    {
+      return new Regular(*this);
+    }
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& position) override;
