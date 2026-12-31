@@ -54,10 +54,7 @@ namespace repina {
 
     const double width = max_x - min_x;
     const double height = max_y - min_y;
-    const point_t pos{
-      (min_x + max_x) / midpoint_divisor,
-      (min_y + max_y) / midpoint_divisor
-    };
+    const point_t pos{(min_x + max_x) / midpoint_divisor, (min_y + max_y) / midpoint_divisor};
 
     return {width, height, pos};
   }
@@ -91,15 +88,14 @@ namespace repina {
       std::cout << area << "\n";
 
       const rectangle_t frame = shapes[i]->getFrameRect();
-      std::cout << frame.width << " " << frame.height
-          << " " << frame.pos.x << " " << frame.pos.y << "\n";
+      std::cout << frame.width << " " << frame.height << " " << frame.pos.x << " " << frame.pos.y << "\n";
     }
 
     std::cout << sum << "\n";
 
     const rectangle_t total_frame = allFrame(shapes);
-    std::cout << total_frame.width << " " << total_frame.height
-        << " " << total_frame.pos.x << " " << total_frame.pos.y << "\n";
+    std::cout << total_frame.width << " " << total_frame.height << " " << total_frame.pos.x << " " << total_frame.pos.y
+              << "\n";
   }
 }
 
@@ -108,12 +104,8 @@ int main()
   constexpr double concave_extent = 4.0;
   constexpr double concave_inner = 1.0;
 
-  const repina::point_t arr[] = {
-    {0.0, 0.0},
-    {concave_extent, 0.0},
-    {concave_inner, concave_inner},
-    {0.0, concave_extent}
-  };
+  const repina::point_t arr[]
+      = {{0.0, 0.0}, {concave_extent, 0.0}, {concave_inner, concave_inner}, {0.0, concave_extent}};
 
   constexpr double rect_width = 3.0;
   constexpr double rect_height = 5.0;

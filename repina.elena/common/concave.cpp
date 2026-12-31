@@ -42,7 +42,7 @@ repina::Concave::Concave(point_t cord1, point_t cord2, point_t cord3, point_t co
   checkTurn(turn4, positive, negative);
 
   if (!((positive == majority_turns && negative == minority_turns)
-      || (positive == minority_turns && negative == majority_turns))) {
+          || (positive == minority_turns && negative == majority_turns))) {
     throw std::invalid_argument("not concave");
   }
 
@@ -99,10 +99,7 @@ repina::rectangle_t repina::Concave::getFrameRect() const
 
   const double width = max_x - min_x;
   const double height = max_y - min_y;
-  const point_t pos{
-    (min_x + max_x) / midpoint_divisor,
-    (min_y + max_y) / midpoint_divisor
-  };
+  const point_t pos{(min_x + max_x) / midpoint_divisor, (min_y + max_y) / midpoint_divisor};
 
   return {width, height, pos};
 }
