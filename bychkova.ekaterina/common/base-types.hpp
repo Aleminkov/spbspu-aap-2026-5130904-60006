@@ -3,14 +3,12 @@
 
 namespace bychkova {
   struct point_t {
-    float x;
-    float y;
+    float x, y;
   };
 
   struct rectangle_t {
     point_t pos;
-    float width;
-    float height;
+    float width, height;
   };
 }
 

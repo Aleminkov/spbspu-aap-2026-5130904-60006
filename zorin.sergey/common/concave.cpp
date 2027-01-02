@@ -90,3 +90,8 @@ void zorin::Concave::scale(double k)
     points_[i].y = p.y + (points_[i].y - p.y) * k;
   }
 }
+
+zorin::Shape * zorin::Concave::clone() const
+{
+  return new Concave(*this);
+}

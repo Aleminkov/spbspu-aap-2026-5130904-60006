@@ -20,12 +20,16 @@ namespace braterskaia
     {
       throw std::invalid_argument("Error: radii must be positive");
     }
-
     const double dist = std::sqrt(inner_offset_.x * inner_offset_.x + inner_offset_.y * inner_offset_.y);
     if (dist + inner_radius_ >= outer_radius_)
     {
       throw std::invalid_argument("Error: inner circle is not strictly inside the outer one");
     }
+  }
+
+  Shape* Rubber::clone() const
+  {
+    return new Rubber(*this);
   }
 
   double Rubber::getArea() const

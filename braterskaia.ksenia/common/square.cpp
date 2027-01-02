@@ -17,6 +17,11 @@ namespace braterskaia
     Square({0.0, 0.0}, side)
   {}
 
+  Shape* Square::clone() const
+  {
+    return new Square(*this);
+  }
+
   double Square::getArea() const
   {
     return side_ * side_;

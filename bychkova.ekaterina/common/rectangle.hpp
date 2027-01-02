@@ -10,11 +10,10 @@ namespace bychkova {
 
     float getArea() const noexcept override;
     rectangle_t getFrameRect() const noexcept override;
-
-    void move(const point_t &pos) noexcept override;
+    void move(const point_t& pos) noexcept override;
     void move(float dx, float dy) noexcept override;
-
     void scale(float coefficient) override;
+    Shape* clone() const override;
 
   private:
     rectangle_t rect_;

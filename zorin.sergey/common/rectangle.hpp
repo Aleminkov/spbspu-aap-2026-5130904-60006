@@ -7,6 +7,7 @@ namespace zorin {
   class Rectangle: public Shape {
   public:
     Rectangle(const point_t & p, double w, double h);
+    Shape * clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t & p) override;

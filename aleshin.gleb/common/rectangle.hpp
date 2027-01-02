@@ -10,6 +10,7 @@ namespace aleshin
   public:
     Rectangle(point_t center, double width, double height);
     Rectangle(point_t left_bottom, point_t right_top);
+    Shape * clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(point_t p) override;
